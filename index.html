@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perkakas Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bengkel alat yang jujur dan cekatan, sedikit main-main seperti kartrid konsol lama
+   IDEA: tiap alat adalah satu "kartrid" berbingkai piksel; tab di atas adalah rak kartridnya
+   PICTURE: alat yang aktif adalah gambarnya; hasil utama tampil besar dengan font piksel
+   COLOUR and TYPE: pasir konsol #e6e0cf, tinta ungu-hitam #1d1b29, kuning tombol #ffc933 sebagai satu aksen; Pixelify Sans + IBM Plex Sans/Mono
+   LAYOUT: bezel gelap di atas, rak tab berikon piksel, panel masukan|hasil berbingkai 2px dengan bayangan keras 4px
+
+   Alasan (R-31):
+   Warna: pasir + tinta meniru plastik dan sablon konsol 8-bit; kuning dipakai hanya untuk tab aktif, tombol utama, dan sorotan hasil.
+   Font: Pixelify Sans memberi suara piksel tapi tetap terbaca di 15px+, dipakai untuk judul, tab, tombol, dan angka hasil; Plex Sans untuk teks panjang; Plex Mono hanya di area kode.
+   Bingkai & bayangan keras: motif identitas "tepi piksel"; bayangan 4px menandai panel yang bisa dipakai, tombol turun 3px saat ditekan.
+   Radius 0 di semua elemen: piksel tidak punya sudut bulat.
+   Ikon: digambar sendiri di grid 10x10, masing-masing menggambarkan fungsi alatnya.
+   Gerak: MOTION 1, hanya hover dan tekan. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e6e0cf,#15141d);--pn:light-dark(#fbf8ef,#211f2d);--cd:light-dark(#fff,#2a2839);
+  --ink:light-dark(#1d1b29,#f0ebdc);--mu:light-dark(#504c63,#b9b4c9);--ln:light-dark(#1d1b29,#8f8aa6);
+  --hd:light-dark(#1d1b29,#0c0b12);--acc:#ffc933;--on:#1d1b29;
+  --ok:light-dark(#1d6a43,#73d6a0);--er:light-dark(#ad231b,#ff8f86);--wa:light-dark(#764700,#f3b955);
+  --ft:'Pixelify Sans','IBM Plex Sans',system-ui,sans-serif;--fb:'IBM Plex Sans',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+button,a[href],summary,select,label[for],input[type=checkbox],[role=button],.t tbody tr.click{cursor:pointer}
+:disabled{cursor:not-allowed}
+svg.px{flex:none;display:block}
+header{background:var(--hd);color:#f0ebdc;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding:20px max(4vw,16px)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--acc)}
+h1{font:700 clamp(26px,3.4vw,38px)/1.05 var(--ft);margin:0;color:#f0ebdc;letter-spacing:.01em}
+header p{margin:0;color:#cfc9de;font-size:15px;max-width:60ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:2px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:5}
+nav a{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;color:var(--ink);text-decoration:none;font:500 15px var(--ft);border:2px solid transparent}
+nav a:hover{border-color:var(--ln)}
+nav a:active{transform:translate(2px,2px)}
+nav a[aria-current=page]{background:var(--acc);color:var(--on);border-color:var(--on);box-shadow:3px 3px 0 var(--ln)}
+main{padding:clamp(20px,3vw,32px) max(4vw,16px) 48px;max-width:1440px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:18px}
+h2{font:700 clamp(24px,2.8vw,32px)/1.1 var(--ft);margin:0}
+h3{font:700 19px/1.2 var(--ft);margin:0}
+.hd p{margin:0;color:var(--mu);font-size:15.5px;max-width:72ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.wide{grid-column:1/-1}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:20px}
+.pane{background:var(--pn);border:2px solid var(--ln);box-shadow:4px 4px 0 var(--ln);padding:16px;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:13.5px;color:var(--mu);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+label.lbl{display:block}
+textarea{width:100%;font:13.5px/1.55 var(--fm);background:var(--cd);color:var(--ink);border:2px solid var(--ln);border-radius:0;padding:12px;resize:vertical;white-space:pre;overflow:auto;tab-size:2;min-height:320px}
+textarea.s{min-height:150px}
+textarea:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+button{font:500 15px var(--ft);min-height:44px;padding:0 16px;border-radius:0;border:2px solid var(--ln);background:var(--pn);color:var(--ink);box-shadow:3px 3px 0 var(--ln);white-space:nowrap}
+button:hover{background:color-mix(in srgb,var(--acc) 35%,var(--pn))}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button:disabled{opacity:.5;box-shadow:none}
+button.pri{background:var(--acc);color:var(--on);border-color:var(--on)}
+button.pri:hover{background:#ffd75c}
+button.sm{min-height:36px;padding:0 10px;font-size:14px;box-shadow:2px 2px 0 var(--ln)}
+select,input{font:16px var(--fb);min-height:44px;padding:0 10px;border-radius:0;border:2px solid var(--ln);background:var(--cd);color:var(--ink)}
+select:hover,input:hover,textarea:hover{background:color-mix(in srgb,var(--acc) 10%,var(--cd))}
+input[type=number]{width:110px}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--on);margin:0}
+input:disabled{opacity:.55}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mu);font-weight:600}
+label.c{display:flex;gap:8px;align-items:center;font-size:14.5px;min-height:44px}
+.seg{display:inline-flex;border:2px solid var(--ln);background:var(--cd);flex-wrap:wrap}
+.seg button{border:0;min-height:40px;background:transparent;color:var(--ink);box-shadow:none}
+.seg button:hover{background:color-mix(in srgb,var(--acc) 30%,var(--cd))}
+.seg button:active{transform:none}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.st{font-size:14.5px;padding:10px 12px;border:2px solid var(--ln);background:var(--cd);white-space:pre-wrap;overflow-wrap:anywhere}
+.st:empty{display:none}
+.st.ok{border-color:var(--ok);color:var(--ok)}.st.er{border-color:var(--er);color:var(--er)}
+.warn{margin:0;padding:10px 12px 10px 30px;font-size:14.5px;border:2px solid var(--wa);color:var(--ink);background:var(--cd)}
+.warn:empty{display:none}.warn li{margin:3px 0}.warn li::marker{color:var(--wa)}
+.note{font-size:13.5px;color:var(--mu);margin:0}
+.big{font:700 clamp(30px,4.4vw,48px)/1.05 var(--ft);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mono{font-family:var(--fm)}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th,.t td{text-align:left;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--ln) 35%,transparent);white-space:nowrap;vertical-align:middle}
+.t thead th{font:600 13px var(--fb);color:var(--mu);border-bottom:2px solid var(--ln)}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.sel td{background:color-mix(in srgb,var(--acc) 40%,transparent)}
+.t tbody tr.click:hover td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.t select,.t input{min-height:38px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:38px;font-size:14px;padding:0 12px;box-shadow:2px 2px 0 var(--ln)}
+.cronbox{font:500 clamp(20px,3vw,28px)/1.2 var(--fm);width:100%;min-height:60px;padding:0 14px}
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:12.5px;color:var(--mu)}
+.fields b{display:block;font:500 16px var(--fm);color:var(--ink);overflow-wrap:anywhere}
+.fields.q6{grid-template-columns:repeat(6,minmax(0,1fr))}.fields.q7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.say{font:500 clamp(19px,2.2vw,24px)/1.35 var(--fb);margin:0}
+ol.runs{margin:0;padding-left:24px;font:14px/1.8 var(--fm);font-variant-numeric:tabular-nums}
+.drop{border:2px dashed var(--ln);padding:16px;text-align:center;color:var(--ink);font-size:14.5px;background:var(--cd)}
+.drop:hover,.drop.on{background:color-mix(in srgb,var(--acc) 30%,var(--cd))}
+.meter{height:14px;background:var(--cd);border:2px solid var(--ln);min-width:80px}
+.meter i{display:block;height:100%;background:var(--ink)}
+.meter i.hot{background:var(--acc)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi div{border-top:2px solid var(--ln);padding-top:8px}
+.kpi span{display:block;font-size:13.5px;color:var(--mu)}
+.kpi b{font:700 22px var(--ft);font-variant-numeric:tabular-nums}
+.flow{overflow:auto;border:2px solid var(--ln);background:var(--cd);padding:8px;max-height:660px}
+.flow svg{display:block}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:16px}
+ol.steps>li{border-left:4px solid color-mix(in srgb,var(--ln) 45%,transparent);padding:2px 0 2px 14px}
+ol.steps>li.main,ol.steps>li.target{border-left:6px solid var(--ln)}
+ol.steps h4{margin:0 0 4px;font:700 17px var(--ft)}
+ol.steps ul{margin:4px 0 0;padding-left:20px}ol.steps li li{margin:3px 0}
+ol.steps code,.warn code,td code{font:13px var(--fm);background:var(--cd);border:1px solid color-mix(in srgb,var(--ln) 50%,transparent);padding:0 4px;overflow-wrap:anywhere}
+.hl{font:13.5px/1.75 var(--fm);white-space:pre-wrap;background:var(--cd);border:2px solid var(--ln);padding:12px;max-height:320px;overflow:auto;overflow-wrap:anywhere;margin:0}
+.hl mark{background:var(--acc);color:var(--on)}
+.tag{display:inline-block;font-size:13px;line-height:1.45;padding:0 7px;border:2px solid currentColor;white-space:nowrap}
+.tag.hi{color:var(--er)}.tag.md{color:var(--wa)}.tag.ok{color:var(--ok)}
+.t td.wrap{white-space:normal;min-width:220px;max-width:380px}
+details summary{font-weight:600;min-height:32px}
+footer{border-top:2px solid var(--ln);padding:18px max(4vw,16px);font-size:14px;color:var(--mu);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center}
+footer .brand{color:var(--ink);font:500 15px var(--ft);gap:8px}
+@media(max-width:600px){textarea{min-height:240px}.fields b{font-size:14px}nav a{padding:0 10px}.pane{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active,nav a:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="px" width="36" height="36" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="0" width="4" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="10" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="10" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="0" y="8" width="10" height="1"/></svg>
+    <h1>Perkakas Data Engineer</h1>
+  </div>
+  <p>Sepuluh alat kecil yang sering dicari data engineer, dalam satu halaman. Semua diproses di browser Anda.</p>
+</header>
+<nav id="nav" aria-label="Alat">
+  <a href="#format"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="1"/><rect x="8" y="0" width="2" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="4" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="3" y="4" width="4" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="2" y="6" width="3" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="0" y="8" width="2" height="1"/><rect x="8" y="8" width="2" height="1"/></svg>Formatter &amp; validator</a>
+  <a href="#jelaskan"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="0" width="4" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="2" y="6" width="4" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="7" y="7" width="2" height="1"/><rect x="8" y="8" width="2" height="1"/><rect x="9" y="9" width="1" height="1"/></svg>Penjelas query</a>
+  <a href="#cron"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="0" width="6" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="5" y="4" width="3" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="2" y="8" width="6" height="1"/></svg>Cron</a>
+  <a href="#ddl"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="10" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="10" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="10" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="0" y="8" width="10" height="1"/></svg>DDL dari CSV</a>
+  <a href="#dialek"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="6" y="0" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="0" y="2" width="9" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="1" y="7" width="9" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/></svg>Konverter dialek SQL</a>
+  <a href="#regex"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="6" y="1" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="5" y="3" width="3" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="1" y="8" width="2" height="1"/></svg>Regex &amp; cleaning</a>
+  <a href="#pii"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="10" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="4" y="2" width="2" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="3" y="4" width="4" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="4" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="4" y="9" width="2" height="1"/></svg>PII scanner</a>
+  <a href="#datedim"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="0" y="1" width="10" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="0" y="3" width="10" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="0" y="8" width="10" height="1"/></svg>Date dimension</a>
+  <a href="#dummy"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="10" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="6" y="2" width="2" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="2" y="6" width="2" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="2" y="7" width="2" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="0" y="9" width="10" height="1"/></svg>Data dummy</a>
+  <a href="#fabric"><svg class="px" width="20" height="20" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="8" y="1" width="2" height="1"/><rect x="8" y="2" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="8" y="3" width="2" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="8" y="4" width="2" height="1"/><rect x="2" y="5" width="2" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="8" y="5" width="2" height="1"/><rect x="2" y="6" width="2" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="8" y="6" width="2" height="1"/><rect x="2" y="7" width="2" height="1"/><rect x="5" y="7" width="2" height="1"/><rect x="8" y="7" width="2" height="1"/><rect x="0" y="8" width="10" height="1"/></svg>Kalkulator Fabric</a>
+</nav>
+<main>
+
+<!-- ============ FORMATTER ============ -->
+<section id="t-format" hidden>
+  <div class="hd"><h2>Formatter &amp; validator</h2><p>Rapikan, padatkan, dan periksa SQL, JSON, atau YAML. Lokasi kesalahan ditunjukkan per baris dan kolom.</p></div>
+  <div class="two">
+    <div class="pane">
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" id="fLang"><button aria-pressed="true" data-l="sql">SQL</button><button aria-pressed="false" data-l="json">JSON</button><button aria-pressed="false" data-l="yaml">YAML</button></div>
+        <div class="row" id="fOpts"></div>
+      </div>
+      <label class="lbl" for="fIn">Masukan</label>
+      <textarea id="fIn" spellcheck="false" aria-label="Masukan"></textarea>
+      <div class="row">
+        <button class="pri" id="fFmt">Rapikan</button>
+        <button id="fMin">Padatkan</button>
+        <button id="fVal">Validasi saja</button>
+        <button id="fConv">Ke YAML</button>
+        <button id="fClear">Kosongkan</button>
+      </div>
+    </div>
+    <div class="pane">
+      <div class="lbl"><label for="fOut">Hasil</label><button class="sm" data-copy="#fOut">Salin</button></div>
+      <div class="st" id="fSt"></div>
+      <textarea id="fOut" readonly spellcheck="false" aria-label="Hasil"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPLAIN ============ -->
+<section id="t-jelaskan" hidden>
+  <div class="hd"><h2>Penjelas query</h2><p>Tempel SQL yang panjang dan rumit. Alurnya digambar sebagai diagram, lalu setiap blok dijelaskan langkah demi langkah sesuai urutan eksekusinya.</p></div>
+  <div class="stack">
+    <div class="pane">
+      <label class="lbl" for="qIn">Query SQL</label>
+      <textarea id="qIn" spellcheck="false" aria-label="Query SQL" style="min-height:220px"></textarea>
+      <div class="row"><button class="pri" id="qGo">Jelaskan</button><button id="qTidy">Rapikan query</button><button id="qClear">Kosongkan</button></div>
+      <div class="st" id="qSt"></div>
+    </div>
+    <div class="pane">
+      <div class="lbl"><span>Alur data: panah menunjukkan arah data. Kotak kuning adalah hasil akhir, bingkai putus-putus adalah subquery</span></div>
+      <div class="kpi" id="qK"></div>
+      <div class="flow" id="qFlow"></div>
+    </div>
+    <div class="two">
+      <div class="pane"><h3>Langkah demi langkah</h3><ol class="steps" id="qSteps"></ol></div>
+      <div class="pane"><h3>Perlu diperhatikan</h3><ul class="warn" id="qPit"></ul>
+        <p class="note">Urutan eksekusi logis SQL: FROM &amp; JOIN → WHERE → GROUP BY → HAVING → fungsi jendela → SELECT → DISTINCT → ORDER BY → LIMIT/TOP. Penjelasan dibuat dari struktur query, tanpa melihat isi tabel.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CRON ============ -->
+<section id="t-cron" hidden>
+  <div class="hd"><h2>Cron ke bahasa manusia, dan sebaliknya</h2><p>Mendukung cron Unix 5 kolom dan Quartz 6–7 kolom (Spark, Databricks). Waktu jalan berikutnya dihitung dengan zona waktu browser Anda.</p></div>
+  <div class="two">
+    <div class="pane">
+      <label class="f" for="cIn">Ekspresi cron</label>
+      <input id="cIn" class="cronbox" spellcheck="false" autocomplete="off" value="30 2 * * 1-5">
+      <div class="fields" id="cFields"></div>
+      <div class="chips" id="cPre"></div>
+      <div class="st" id="cErr"></div>
+    </div>
+    <div class="pane">
+      <div class="lbl">Artinya</div>
+      <p class="say" id="cSay"></p>
+      <div class="lbl">5 jadwal berikutnya</div>
+      <ol class="runs" id="cRuns"></ol>
+    </div>
+    <div class="pane wide">
+      <h3>Dari kalimat ke cron</h3>
+      <label class="lbl" for="hIn">Kalimat jadwal</label>
+      <div class="row">
+        <input id="hIn" style="flex:1 1 320px" value="setiap hari kerja jam 7.30 pagi" aria-label="Kalimat jadwal">
+        <button class="pri" id="hGo">Buat cron</button>
+      </div>
+      <div class="chips" id="hPre"></div>
+      <div class="two">
+        <div><label class="lbl" for="hU">Unix (5 kolom)</label><div class="row"><input id="hU" class="mono" readonly style="flex:1"><button class="sm" data-copy="#hU">Salin</button><button class="sm" id="hUse">Periksa di atas</button></div></div>
+        <div><label class="lbl" for="hQ">Quartz (6 kolom)</label><div class="row"><input id="hQ" class="mono" readonly style="flex:1"><button class="sm" data-copy="#hQ">Salin</button></div></div>
+      </div>
+      <ul class="warn" id="hW"></ul>
+      <p class="note">Kata yang dikenali: setiap N menit/jam, jam 08:00 / pukul 7 pagi, hari kerja, akhir pekan, nama hari, tanggal 1 / akhir bulan, nama bulan, tiap kuartal. Bahasa Inggris juga bisa (every 15 minutes, at 9:30, monday).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DDL ============ -->
+<section id="t-ddl" hidden>
+  <div class="hd"><h2>Generator DDL dari CSV</h2><p>Unggah atau tempel CSV; tipe kolom ditebak dari isinya, dan bisa Anda ubah sebelum DDL dibuat.</p></div>
+  <div class="two">
+    <div class="pane">
+      <div class="drop" id="dDrop" tabindex="0" role="button">Taruh file CSV di sini, atau klik untuk memilih<input type="file" id="dFile" accept=".csv,.txt,.tsv,text/csv" hidden></div>
+      <label class="lbl" for="dIn">Atau tempel isi CSV</label>
+      <textarea id="dIn" class="s" spellcheck="false" aria-label="Isi CSV" style="min-height:200px"></textarea>
+      <div class="row">
+        <label class="f">Nama tabel<input id="dName" value="dbo.sales_order"></label>
+        <label class="f">Pemisah<select id="dDelim"><option value="auto">Otomatis</option><option value=",">Koma</option><option value=";">Titik koma</option><option value="&#9;">Tab</option><option value="|">Pipa</option></select></label>
+        <label class="c"><input type="checkbox" id="dHead" checked> Baris pertama header</label>
+        <label class="c"><input type="checkbox" id="dSnake" checked> Nama kolom snake_case</label>
+        <label class="c"><input type="checkbox" id="dNN" checked> NOT NULL bila tak ada kosong</label>
+      </div>
+      <div class="st" id="dSt"></div>
+      <div class="scroll"><table class="t" id="dSchema"></table></div>
+    </div>
+    <div class="pane">
+      <div class="seg" id="dTgt"><button aria-pressed="true" data-t="delta">Delta (Spark SQL)</button><button aria-pressed="false" data-t="fwh">Fabric Warehouse</button><button aria-pressed="false" data-t="mssql">SQL Server</button><button aria-pressed="false" data-t="pg">Postgres</button><button aria-pressed="false" data-t="pyspark">PySpark schema</button></div>
+      <div class="lbl"><label for="dOut">DDL</label><button class="sm" data-copy="#dOut">Salin</button></div>
+      <textarea id="dOut" readonly spellcheck="false" aria-label="DDL"></textarea>
+      <p class="note">Contoh CSV di kiri adalah data fiktif; ganti dengan file Anda. Panjang teks dibulatkan ke atas (50, 100, 255, 500, 1000, 4000). Kolom angka berawalan nol, misal kode pos "007", disimpan sebagai teks.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIALECT ============ -->
+<section id="t-dialek" hidden>
+  <div class="hd"><h2>Konverter SQL antar-dialek</h2><p>Menerjemahkan fungsi, tipe data, kutip identifier, dan TOP/LIMIT yang umum. Bagian yang tidak bisa diterjemahkan otomatis ditandai di daftar catatan.</p></div>
+  <div class="two">
+    <div class="pane">
+      <div class="row">
+        <label class="f">Dari<select id="xFrom"><option value="tsql">T-SQL (SQL Server / Fabric Warehouse)</option><option value="spark">Spark SQL (Fabric Lakehouse / Databricks)</option><option value="pg">PostgreSQL</option></select></label>
+        <button id="xSwap" aria-label="Tukar arah">⇄</button>
+        <label class="f">Ke<select id="xTo"><option value="tsql">T-SQL (SQL Server / Fabric Warehouse)</option><option value="spark" selected>Spark SQL (Fabric Lakehouse / Databricks)</option><option value="pg">PostgreSQL</option></select></label>
+      </div>
+      <label class="lbl" for="xIn">SQL sumber</label>
+      <textarea id="xIn" spellcheck="false" aria-label="SQL sumber"></textarea>
+      <div class="row"><button class="pri" id="xGo">Konversi</button><label class="c"><input type="checkbox" id="xFmt" checked> Rapikan hasil</label></div>
+    </div>
+    <div class="pane">
+      <div class="lbl"><label for="xOut">Hasil</label><button class="sm" data-copy="#xOut">Salin</button></div>
+      <ul class="warn" id="xW"></ul>
+      <textarea id="xOut" readonly spellcheck="false" aria-label="SQL hasil"></textarea>
+      <p class="note">Konversi berbasis aturan, bukan parser penuh. Uji hasilnya di engine tujuan, terutama untuk prosedur, variabel, dan SQL dinamis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REGEX ============ -->
+<section id="t-regex" hidden>
+  <div class="hd"><h2>Regex &amp; data cleaning tester</h2><p>Uji pola regex dan aturan pembersihan pada contoh data sebelum dipasang di pipeline. Kode siap pakai untuk PySpark dan SQL ikut dibuat.</p></div>
+  <div class="stack">
+    <div class="two">
+      <div class="pane">
+        <div class="row">
+          <label class="f" style="flex:1 1 260px">Pola regex<input id="rP" class="mono" spellcheck="false" autocomplete="off"></label>
+          <label class="f">Flag<input id="rF" class="mono" value="gm" style="width:80px" spellcheck="false"></label>
+        </div>
+        <div class="chips" id="rPre"></div>
+        <label class="f">Teks uji, satu nilai per baris<textarea id="rT" class="s" spellcheck="false" style="min-height:240px"></textarea></label>
+        <label class="f">Ganti dengan (opsional, $1 untuk grup)<input id="rR" class="mono" spellcheck="false"></label>
+      </div>
+      <div class="pane">
+        <div class="st" id="rSt"></div>
+        <div class="lbl">Kecocokan disorot</div>
+        <pre class="hl" id="rHl"></pre>
+        <div id="rRepBox"><div class="lbl"><label for="rOut">Hasil penggantian</label><button class="sm" data-copy="#rOut">Salin</button></div><textarea id="rOut" class="s" readonly spellcheck="false" style="min-height:120px"></textarea></div>
+        <div class="scroll"><table class="t" id="rM"></table></div>
+        <div class="lbl"><label for="rCode">Pakai di pipeline</label><button class="sm" data-copy="#rCode">Salin</button></div>
+        <textarea id="rCode" class="s" readonly spellcheck="false" style="min-height:190px"></textarea>
+      </div>
+    </div>
+    <div class="pane">
+      <h3>Aturan pembersihan</h3>
+      <div class="row">
+        <label class="f">Jenis kolom<select id="clType"><option value="teks">Teks umum</option><option value="tanggal">Tanggal</option><option value="hp" selected>Nomor HP Indonesia</option><option value="nik">NIK</option><option value="email">Email</option><option value="rupiah">Nominal Rupiah</option></select></label>
+        <span class="row" id="clOpt"></span>
+        <label class="c"><input type="checkbox" id="clTrim" checked> Trim spasi</label>
+        <label class="c"><input type="checkbox" id="clNull" checked> Kosong → NULL</label>
+      </div>
+      <div class="two">
+        <label class="f">Nilai mentah, satu per baris<textarea id="clIn" class="s" spellcheck="false" style="min-height:280px"></textarea></label>
+        <div class="stack" style="gap:10px">
+          <div class="kpi" id="clK"></div>
+          <div class="scroll"><table class="t" id="clTab"></table></div>
+        </div>
+      </div>
+      <div class="lbl"><label for="clCode">Kode PySpark (notebook Fabric)</label><button class="sm" data-copy="#clCode">Salin</button></div>
+      <textarea id="clCode" class="s" readonly spellcheck="false" style="min-height:170px"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PII ============ -->
+<section id="t-pii" hidden>
+  <div class="hd"><h2>PII scanner</h2><p>Unggah sampel data. Setiap kolom diperiksa dari nama dan isinya untuk mendeteksi data pribadi, diberi kategori menurut UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, dan disarankan cara masking-nya.</p></div>
+  <div class="stack">
+    <div class="two">
+      <div class="pane">
+        <div class="drop" id="pDrop" tabindex="0" role="button">Taruh file CSV di sini, atau klik untuk memilih<input type="file" id="pFile" accept=".csv,.txt,.tsv,text/csv" hidden></div>
+        <label class="lbl" for="pIn">Atau tempel isi CSV</label>
+        <textarea id="pIn" class="s" spellcheck="false" aria-label="Sampel data CSV" style="min-height:180px"></textarea>
+        <div class="row"><button class="pri" id="pGo">Pindai</button><label class="f">Nama tabel (untuk kode)<input id="pT" value="dbo.pelanggan"></label></div>
+        <p class="note">Contoh di atas adalah data fiktif. File Anda dibaca di browser saja; maksimal 5.000 baris pertama yang dipindai.</p>
+      </div>
+      <div class="pane">
+        <div class="kpi" id="pK"></div>
+        <div class="st" id="pSt"></div>
+        <p class="note">UU PDP Pasal 4 membagi data pribadi menjadi <b>spesifik</b> (kesehatan, biometrik, genetika, catatan kejahatan, data anak, keuangan pribadi) dan <b>umum</b> (nama lengkap, jenis kelamin, kewarganegaraan, agama, status perkawinan, dan data yang dikombinasikan untuk mengidentifikasi seseorang). Deteksi ini berbasis pola, jadi tinjau ulang hasilnya; ini bukan nasihat hukum.</p>
+      </div>
+    </div>
+    <div class="pane"><h3>Hasil per kolom</h3><div class="scroll"><table class="t" id="pTab"></table></div></div>
+    <div class="two">
+      <div class="pane"><h3>Pratinjau setelah disamarkan</h3><div class="scroll"><table class="t" id="pPrev"></table></div></div>
+      <div class="pane">
+        <div class="seg" id="pOut"><button aria-pressed="true" data-o="spark">PySpark (Lakehouse)</button><button aria-pressed="false" data-o="ddm">Dynamic Data Masking (Warehouse)</button></div>
+        <div class="lbl"><label for="pCode">Kode masking</label><button class="sm" data-copy="#pCode">Salin</button></div>
+        <textarea id="pCode" readonly spellcheck="false" style="min-height:300px"></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DATE DIM ============ -->
+<section id="t-datedim" hidden>
+  <div class="hd"><h2>Generator date dimension</h2><p>Buat tabel kalender lengkap dengan kolom fiskal, minggu ISO, dan nama hari/bulan dalam Bahasa Indonesia atau Inggris.</p></div>
+  <div class="two">
+    <div class="pane">
+      <div class="row">
+        <label class="f">Mulai<input type="date" id="ddS" value="2020-01-01"></label>
+        <label class="f">Sampai<input type="date" id="ddE" value="2030-12-31"></label>
+        <label class="f">Awal tahun fiskal<select id="ddF"></select></label>
+        <label class="f">Bahasa nama<select id="ddL"><option value="id">Indonesia</option><option value="en">Inggris</option></select></label>
+        <label class="f">Hari pertama minggu<select id="ddW"><option value="1">Senin (ISO)</option><option value="0">Minggu</option></select></label>
+      </div>
+      <div class="row">
+        <label class="f">Keluaran<select id="ddO">
+          <option value="spark">SQL generator · Spark (Lakehouse)</option>
+          <option value="tsql">SQL generator · T-SQL (Warehouse / SQL Server)</option>
+          <option value="pgsql">SQL generator · Postgres</option>
+          <option value="csv">CSV</option>
+          <option value="ins_tsql">INSERT · T-SQL</option>
+          <option value="ins_pg">INSERT · Postgres</option>
+        </select></label>
+        <label class="f">Nama tabel<input id="ddT" value="dim_date"></label>
+        <button class="pri" id="ddGo">Buat</button>
+      </div>
+      <div class="kpi" id="ddK"></div>
+      <div class="scroll"><table class="t" id="ddP"></table></div>
+      <p class="note">Tahun fiskal dinamai menurut tahun berakhirnya: bila fiskal mulai Juli, Juli 2026–Juni 2027 adalah FY2027.</p>
+    </div>
+    <div class="pane">
+      <div class="lbl"><label for="ddOut">Hasil</label><button class="sm" data-copy="#ddOut">Salin</button></div>
+      <textarea id="ddOut" readonly spellcheck="false" aria-label="Hasil date dimension"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DUMMY ============ -->
+<section id="t-dummy" hidden>
+  <div class="hd"><h2>Generator data dummy</h2><p>Susun kolom, pilih jenis datanya, lalu buat ribuan baris untuk uji pipeline. Seed yang sama selalu menghasilkan data yang sama.</p></div>
+  <div class="two">
+    <div class="pane">
+      <div class="scroll"><table class="t" id="yCols"></table></div>
+      <div class="row"><button id="yAdd">Tambah kolom</button></div>
+      <div class="row">
+        <label class="f">Jumlah baris<input type="number" id="yN" value="1000" min="1" max="100000"></label>
+        <label class="f">Seed<input type="number" id="ySeed" value="42"></label>
+        <label class="f">Format<select id="yFmt"><option value="csv">CSV</option><option value="json">JSON</option><option value="jsonl">JSON Lines</option><option value="sql">SQL INSERT</option></select></label>
+        <label class="f">Nama tabel<input id="yT" value="sales_order"></label>
+        <button class="pri" id="yGo">Buat data</button>
+      </div>
+      <p class="note">Parameter: bilangan &amp; desimal "min-max", tanggal "2024-01-01..2026-12-31", kategori "a,b,c", boolean "% true", pola teks "INV-#####" (# angka, A huruf).</p>
+    </div>
+    <div class="pane">
+      <div class="lbl"><label for="yOut" id="yInfo">Hasil</label><button class="sm" data-copy="#yOut">Salin</button></div>
+      <div class="scroll"><table class="t" id="yPrev"></table></div>
+      <textarea id="yOut" readonly spellcheck="false" aria-label="Data dummy"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FABRIC ============ -->
+<section id="t-fabric" hidden>
+  <div class="hd"><h2>Kalkulator CU &amp; biaya Fabric</h2><p>Pilih SKU dan jadwal aktif untuk melihat biaya bulanan, atau masukkan beban kerja untuk mendapat rekomendasi SKU.</p></div>
+  <div class="two">
+    <div class="pane">
+      <div class="row">
+        <label class="f">SKU<select id="kSku"></select></label>
+        <label class="f">Model bayar<select id="kMode"><option value="payg">Pay-as-you-go</option><option value="res">Reservasi 1 tahun</option></select></label>
+        <label class="f">Jam aktif / hari<input type="number" id="kH" value="24" min="0" max="24" step="0.5"></label>
+        <label class="f">Hari aktif / bulan<input type="number" id="kD" value="30.4" min="0" max="31" step="0.1"></label>
+      </div>
+      <div class="row">
+        <label class="f">Harga per CU-jam (USD)<input type="number" id="kP" value="0.18" step="0.001" min="0"></label>
+        <label class="f">Diskon reservasi (%)<input type="number" id="kR" value="41" min="0" max="90"></label>
+        <label class="f">OneLake (GB)<input type="number" id="kG" value="500" min="0"></label>
+        <label class="f">Harga GB/bulan (USD)<input type="number" id="kGP" value="0.023" step="0.001" min="0"></label>
+        <label class="f">Kurs USD→IDR<input type="number" id="kX" value="16500" step="50" min="0"></label>
+      </div>
+      <p class="note">Harga, diskon, dan kurs di atas hanya nilai awal yang belum diverifikasi, karena halaman harga Azure tidak menampilkan angkanya saat alat ini dibuat. Isi dengan angka dari kalkulator harga Azure untuk wilayah Anda (misalnya Southeast Asia) atau kontrak Anda.</p>
+    </div>
+    <div class="pane">
+      <div class="lbl">Perkiraan biaya per bulan</div>
+      <div class="big" id="kBig"></div>
+      <div class="mono" id="kIdr" style="font-size:18px"></div>
+      <div class="kpi" id="kKpi"></div>
+      <p class="note" id="kBe"></p>
+    </div>
+    <div class="pane wide">
+      <h3>Semua SKU, dengan jadwal di atas</h3>
+      <div class="scroll"><table class="t" id="kTab"></table></div>
+    </div>
+    <div class="pane wide">
+      <h3>Estimasi SKU dari beban kerja</h3>
+      <p class="note">Operasi latar (pipeline, notebook, refresh) di Fabric diratakan selama 24 jam, sehingga yang menentukan SKU adalah total CU-detik per hari. Spark memakai 1 CU per 2 vCore. Daftar pekerjaan di bawah hanya contoh; ganti dengan pekerjaan Anda.</p>
+      <div class="scroll"><table class="t" id="jTab"></table></div>
+      <div class="row">
+        <button id="jAdd">Tambah pekerjaan</button>
+        <label class="f">Atau isi langsung CU-detik / hari (dari Capacity Metrics)<input type="number" id="jDirect" placeholder="kosongkan untuk pakai tabel" style="width:260px"></label>
+        <label class="f">Target utilisasi (%)<input type="number" id="jT" value="70" min="10" max="100"></label>
+      </div>
+      <div class="two">
+        <div>
+          <div class="lbl">Rekomendasi</div>
+          <div class="big" id="jRec"></div>
+          <p class="note" id="jNote"></p>
+        </div>
+        <div class="scroll"><table class="t" id="jUtil"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="brand"><svg class="px" width="18" height="18" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="0" width="4" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="10" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="0" y="5" width="10" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="0" y="8" width="10" height="1"/></svg>Perkakas Data Engineer</div><span>Tidak ada data yang dikirim ke server: file dan query Anda hanya diproses di tab ini.</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------- copy buttons ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]'); if(!b) return;
+  const el=$(b.dataset.copy); const txt=el.value??el.textContent;
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(_){try{el.select();ok=document.execCommand('copy')}catch(_){}}
+  const o=b.textContent;b.textContent=ok?'Tersalin':'Pilih teks lalu Ctrl+C';setTimeout(()=>b.textContent=o,1400);
+});
+
+/* ---------- segmented controls ---------- */
+function seg(root,cb){root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b)})}
+const segVal=(root,key)=>root.querySelector('[aria-pressed=true]').dataset[key];
+
+/* ---------- routing ---------- */
+const TOOLS=['format','jelaskan','cron','ddl','dialek','regex','pii','datedim','dummy','fabric'];
+function route(){
+  let id=location.hash.slice(1); if(!TOOLS.includes(id)) id='format';
+  TOOLS.forEach(t=>$('#t-'+t).hidden=t!==id);
+  $$('#nav a').forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange',route);
+
+/* =====================================================
+   SQL TOKENIZER + FORMATTER
+   ===================================================== */
+function posErr(msg,src,i){const pre=src.slice(0,i).split('\n');const e=new Error(msg);e.line=pre.length;e.col=pre[pre.length-1].length+1;return e}
+function sqlTokens(s){
+  const t=[];let i=0,m;
+  while(i<s.length){
+    const c=s[i],r=s.slice(i,i+400);
+    if(/\s/.test(c)){i++;continue}
+    if(r.startsWith('--')){const e=s.indexOf('\n',i);const j=e<0?s.length:e;t.push({k:'cl',v:s.slice(i,j),p:i});i=j;continue}
+    if(r.startsWith('/*')){const e=s.indexOf('*/',i+2);if(e<0)throw posErr('Komentar /* belum ditutup',s,i);t.push({k:'cb',v:s.slice(i,e+2),p:i});i=e+2;continue}
+    if(c==="'"||(/[NnEe]/.test(c)&&s[i+1]==="'")){
+      let j=i+(c==="'"?1:2);
+      for(;;){if(j>=s.length)throw posErr('String belum ditutup (kurang tanda kutip \')',s,i);if(s[j]==="'"){if(s[j+1]==="'"){j+=2;continue}break}j++}
+      t.push({k:'str',v:s.slice(i,j+1),p:i});i=j+1;continue}
+    if(c==='"'||c==='`'||c==='['){const cl=c==='['?']':c;const e=s.indexOf(cl,i+1);if(e<0)throw posErr('Identifier '+c+' belum ditutup',s,i);t.push({k:'id',v:s.slice(i,e+1),p:i});i=e+1;continue}
+    if((m=r.match(/^(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/))){t.push({k:'num',v:m[0],p:i});i+=m[0].length;continue}
+    if((m=r.match(/^[A-Za-z_@#$À-￿][\w@#$À-￿]*/))){t.push({k:'w',v:m[0],p:i});i+=m[0].length;continue}
+    if((m=r.match(/^(::|<=|>=|<>|!=|\|\||=>|->>|->|[-+*\/%=<>!~^&|?:])/))){t.push({k:'op',v:m[0],p:i});i+=m[0].length;continue}
+    if('(),;.'.includes(c)){t.push({k:c,v:c,p:i});i++;continue}
+    if(c==='{'||c==='}'){t.push({k:'op',v:c,p:i});i++;continue}
+    throw posErr('Karakter tidak dikenal "'+c+'"',s,i);
+  }
+  return t;
+}
+const KW=new Set(('SELECT FROM WHERE AND OR NOT IN IS NULL AS ON JOIN LEFT RIGHT INNER OUTER FULL CROSS GROUP BY ORDER HAVING LIMIT OFFSET UNION ALL DISTINCT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE VIEW DROP ALTER ADD COLUMN PRIMARY KEY FOREIGN REFERENCES CASE WHEN THEN ELSE END BETWEEN LIKE ILIKE EXISTS WITH TOP ASC DESC OVER PARTITION ROWS RANGE UNBOUNDED PRECEDING FOLLOWING CURRENT ROW IF REPLACE TRUNCATE MERGE USING MATCHED EXCEPT INTERSECT QUALIFY DEFAULT CONSTRAINT UNIQUE CHECK INDEX DECLARE BEGIN COMMIT ROLLBACK RETURN EXEC PROCEDURE FUNCTION RETURNS TEMPORARY TEMP LATERAL APPLY PIVOT UNPIVOT FETCH NEXT ONLY NULLS TRUE FALSE INTERVAL WINDOW FILTER WITHIN RECURSIVE OUTPUT OVERWRITE SEMI ANTI DELTA PARTITIONED TBLPROPERTIES LOCATION COMMENT IDENTITY GENERATED ALWAYS PERCENT CAST CONVERT').split(' '));
+const PHR=['CREATE OR REPLACE TEMPORARY VIEW','CREATE OR REPLACE TABLE','CREATE OR REPLACE VIEW','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN','LEFT SEMI JOIN','LEFT ANTI JOIN','WHEN NOT MATCHED','IF NOT EXISTS','CREATE TABLE','CREATE VIEW','GROUP BY','ORDER BY','PARTITION BY','PARTITIONED BY','UNION ALL','INSERT INTO','INSERT OVERWRITE','DELETE FROM','LEFT JOIN','RIGHT JOIN','FULL JOIN','INNER JOIN','CROSS JOIN','CROSS APPLY','OUTER APPLY','MERGE INTO','WHEN MATCHED','IF EXISTS'].map(p=>p.split(' '));
+function mergePhrases(t){
+  const o=[];
+  for(let i=0;i<t.length;i++){
+    if(t[i].k==='w'){
+      let hit=null;
+      for(const ws of PHR){if(ws.every((w,j)=>t[i+j]&&t[i+j].k==='w'&&t[i+j].v.toUpperCase()===w)){hit=ws;break}}
+      if(hit){o.push({k:'w',v:t.slice(i,i+hit.length).map(x=>x.v).join(' '),up:hit.join(' '),p:t[i].p});i+=hit.length-1;continue}
+      o.push({...t[i],up:t[i].v.toUpperCase()});
+    }else o.push(t[i]);
+  }
+  return o;
+}
+const MAJOR=new Set(['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','UNION','UNION ALL','EXCEPT','INTERSECT','VALUES','SET','INSERT INTO','INSERT OVERWRITE','UPDATE','DELETE FROM','WITH','QUALIFY','WINDOW','MERGE INTO','USING','WHEN MATCHED','WHEN NOT MATCHED','CREATE TABLE','CREATE OR REPLACE TABLE','CREATE VIEW','CREATE OR REPLACE VIEW','CREATE OR REPLACE TEMPORARY VIEW','PARTITIONED BY','TBLPROPERTIES','LOCATION']);
+const INLINE=new Set(['LIMIT','OFFSET','INSERT INTO','INSERT OVERWRITE','UPDATE','DELETE FROM','WITH','MERGE INTO','USING','CREATE TABLE','CREATE OR REPLACE TABLE','CREATE VIEW','CREATE OR REPLACE VIEW','CREATE OR REPLACE TEMPORARY VIEW','UNION','UNION ALL','EXCEPT','INTERSECT','WHEN MATCHED','WHEN NOT MATCHED','PARTITIONED BY','TBLPROPERTIES','LOCATION']);
+const NOFN=new Set(['IN','VALUES','AS','ON','USING','EXISTS','OVER','FROM','JOIN','AND','OR','NOT','WHEN','THEN','ELSE','SELECT','WHERE','BY','INTO','TABLE','WITH','APPLY','PARTITIONED BY','TBLPROPERTIES','FILTER','WITHIN','IS','LIKE','ILIKE','RETURNS','TOP','SET','ALL','ANY','UNION','UNION ALL','CASE','INTERSECT','EXCEPT','CREATE TABLE','INSERT INTO']);
+function fmtSQL(src,o={}){
+  const ind=' '.repeat(o.indent||2), kc=o.kcase||'upper';
+  const t=mergePhrases(sqlTokens(src));
+  let out='',lvl=0,stack=[],lineStart=true,lastMajor='',pend=-1,inOn=false,between=false,caseD=0,prev=null;
+  const nl=n=>{out=out.replace(/[ \t]+$/,'');out+='\n'+ind.repeat(Math.max(0,n));lineStart=true};
+  const top=()=>stack[stack.length-1];
+  const inFn=()=>top()&&top().type==='fn';
+  const word=x=>{if(x.k!=='w')return x.v;const isK=KW.has(x.up)||x.up.includes(' ');if(!isK)return x.v;return kc==='upper'?x.v.toUpperCase():kc==='lower'?x.v.toLowerCase():x.v};
+  const put=(s,space=true)=>{if(lineStart){out+=s;lineStart=false}else out+=(space?' ':'')+s};
+  for(let i=0;i<t.length;i++){
+    let x=t[i];const nx=t[i+1],U=x.k==='w'?x.up:'';
+    if(pend>=0&&!(x.k==='w'&&(MAJOR.has(U)||U==='DISTINCT'||U==='TOP'))&&x.k!==';'&&x.k!==')'){nl(pend);pend=-1}
+    if(U==='TOP'){put(word(x));const a=t[i+1];if(a&&a.k==='('&&t[i+2]&&t[i+3]&&t[i+3].k===')'){put('('+t[i+2].v+')');i+=3}else if(a&&a.k==='num'){put(a.v);i+=1}prev=t[i];continue}
+    if(x.k==='cl'){put(x.v);nl(lvl+(lastMajor&&!INLINE.has(lastMajor)?1:0));prev=x;continue}
+    if(x.k==='cb'){put(x.v);prev=x;continue}
+    if(x.k===';'){out=out.replace(/\s+$/,'');out+=';';out+='\n\n';lineStart=true;lvl=0;stack=[];lastMajor='';pend=-1;caseD=0;prev=x;continue}
+    if(x.k==='w'&&MAJOR.has(U)&&!inFn()&&!(U==='WITH'&&nx&&nx.k==='(')){
+      if(out.trim()){out=out.replace(/\n[ \t]*$/,'');nl(lvl)}
+      put(word(x));lastMajor=U;inOn=false;
+      pend=INLINE.has(U)?-1:lvl+1;
+      if(U==='UNION'||U==='UNION ALL'||U==='EXCEPT'||U==='INTERSECT'){pend=-1}
+      prev=x;continue}
+    if(x.k==='w'&&(/JOIN$/.test(U)||/APPLY$/.test(U))&&!inFn()){nl(lvl+1);put(word(x));inOn=false;prev=x;continue}
+    if(x.k==='w'&&U==='ON'&&!inFn()&&lastMajor!=='MERGE INTO'){put(word(x));inOn=true;prev=x;continue}
+    if(x.k==='w'&&U==='BETWEEN'){between=true;put(word(x));prev=x;continue}
+    if(x.k==='w'&&(U==='AND'||U==='OR')){
+      if(U==='AND'&&between){between=false;put(word(x));prev=x;continue}
+      if(!inFn()){nl(lvl+(inOn?2:1)+caseD*0);put(word(x));prev=x;continue}
+    }
+    if(x.k==='w'&&U==='CASE'){caseD++;put(word(x));prev=x;continue}
+    if(x.k==='w'&&(U==='WHEN'||U==='ELSE')&&caseD>0){nl(lvl+1+caseD);put(word(x));prev=x;continue}
+    if(x.k==='w'&&U==='END'&&caseD>0){nl(lvl+caseD);put(word(x));caseD--;prev=x;continue}
+    if(x.k==='('){
+      const sub=nx&&nx.k==='w'&&(nx.up==='SELECT'||nx.up==='WITH');
+      const block=!sub&&/^CREATE/.test(lastMajor)&&stack.length===0&&prev&&(prev.k==='id'||prev.k==='w');
+      const fnName=prev&&(prev.k==='w'||prev.k==='id')&&!NOFN.has(prev.up||'')&&!(stack.length===0&&/^(INSERT|CREATE)/.test(lastMajor));
+      put('(',!(fnName||(prev&&prev.k==='(')));
+      if(sub){const base=INLINE.has(lastMajor)||!lastMajor?lvl:lvl+1;stack.push({type:'sub',lvl,base,lastMajor,caseD});lvl=base+1;caseD=0}
+      else if(block){stack.push({type:'blk',lvl,lastMajor});nl(lvl+1)}
+      else stack.push({type:'fn'});
+      prev=x;continue}
+    if(x.k===')'){
+      const f=stack.pop();pend=-1;
+      if(f&&f.type==='sub'){lvl=f.lvl;lastMajor=f.lastMajor;caseD=f.caseD;nl(f.base);put(')',false)}
+      else if(f&&f.type==='blk'){nl(f.lvl);put(')',false)}
+      else put(')',false);
+      prev=x;continue}
+    if(x.k===','){
+      put(',',false);
+      if(!inFn()){
+        const b=top();
+        if(b&&b.type==='blk') nl(b.lvl+1);
+        else if(lastMajor==='WITH') nl(lvl);
+        else if(lastMajor==='VALUES') nl(lvl+1);
+        else if(!INLINE.has(lastMajor)||lastMajor==='PARTITIONED BY') nl(lvl+1);
+      }
+      prev=x;continue}
+    if(x.k==='.'){put('.',false);prev=x;continue}
+    if(x.k==='op'&&x.v==='::'){put('::',false);prev=x;continue}
+    const glue=prev&&(prev.k==='.'||prev.k==='('||(prev.k==='op'&&prev.v==='::')||prev.unary);
+    put(word(x),!glue);
+    if(x.k==='op'&&(x.v==='-'||x.v==='+')&&(!prev||prev.k==='('||prev.k===','||prev.k==='op'||(prev.k==='w'&&KW.has(prev.up))))x={...x,unary:true};
+    prev=x;
+  }
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}
+function minSQL(src){
+  const t=sqlTokens(src).filter(x=>x.k!=='cl'&&x.k!=='cb');let o='',p=null;
+  for(const x of t){const glue=!p||x.k===','||x.k===')'||x.k===';'||x.k==='.'||p.k==='('||p.k==='.'||(x.k==='('&&p.k==='w'&&!NOFN.has(p.v.toUpperCase()))||(x.v==='::'||(p.v==='::'));o+=(glue?'':' ')+x.v;p=x}
+  return o;
+}
+function checkSQL(src){
+  const t=sqlTokens(src),issues=[];const st=[];
+  const lc=p=>{const pre=src.slice(0,p).split('\n');return 'baris '+pre.length+', kolom '+(pre[pre.length-1].length+1)};
+  let cases=[];
+  t.forEach((x,i)=>{
+    if(x.k==='(')st.push(x);
+    if(x.k===')'){if(!st.length)issues.push('Kurung tutup ")" tanpa pasangan di '+lc(x.p));else st.pop()}
+    const U=x.k==='w'?x.v.toUpperCase():'';
+    if(U==='CASE')cases.push(x);
+    if(U==='END'&&cases.length)cases.pop();
+    if(x.k===','){const n=t[i+1];if(n&&n.k==='w'&&['FROM','WHERE','GROUP','ORDER','HAVING'].includes(n.v.toUpperCase()))issues.push('Koma berlebih sebelum '+n.v.toUpperCase()+' di '+lc(x.p));if(n&&(n.k===','||n.k===')'))issues.push('Koma ganda atau koma sebelum ")" di '+lc(x.p))}
+  });
+  st.forEach(x=>issues.push('Kurung buka "(" belum ditutup di '+lc(x.p)));
+  cases.forEach(x=>issues.push('CASE tanpa END di '+lc(x.p)));
+  return issues;
+}
+
+/* =====================================================
+   FORMATTER UI
+   ===================================================== */
+const SAMPLES={
+sql:`with recent as (select customer_id, sum(amount) as total, count(*) as n from sales.orders where order_date >= '2026-01-01' and status in ('paid','shipped') group by customer_id) select c.customer_id, c.name, r.total, case when r.total > 10000000 then 'gold' when r.total > 2000000 then 'silver' else 'bronze' end as tier from dim.customer c left join recent r on r.customer_id = c.customer_id and c.is_active = 1 where c.region between 1 and 5 order by r.total desc;`,
+json:`{"pipeline":"pl_ingest_sales","schedule":{"type":"daily","time":"02:30","timezone":"SE Asia Standard Time"},"activities":[{"name":"copy_orders","type":"Copy","source":{"type":"SqlServer","query":"SELECT * FROM dbo.orders"},"sink":{"type":"Lakehouse","table":"bronze_orders"}},{"name":"nb_transform","type":"Notebook","dependsOn":["copy_orders"]}],"retry":3,"enabled":true}`,
+yaml:`pipeline: pl_ingest_sales
+schedule:
+  type: daily
+  time: "02:30"
+activities:
+  - name: copy_orders
+    type: Copy
+    sink: {type: Lakehouse, table: bronze_orders}
+  - name: nb_transform
+    type: Notebook
+    dependsOn: [copy_orders]
+retry: 3
+enabled: true
+`};
+let fLang='sql';
+const fIn=$('#fIn'),fOut=$('#fOut'),fSt=$('#fSt');
+function fOptions(){
+  const o=$('#fOpts');
+  if(fLang==='sql')o.innerHTML=`<label class="f">Keyword<select id="oK"><option value="upper">HURUF BESAR</option><option value="lower">huruf kecil</option><option value="keep">Biarkan</option></select></label><label class="f">Indentasi<select id="oI"><option>2</option><option>4</option></select></label>`;
+  else if(fLang==='json')o.innerHTML=`<label class="f">Indentasi<select id="oI"><option>2</option><option>4</option><option value="tab">Tab</option></select></label><label class="c"><input type="checkbox" id="oS"> Urutkan key</label>`;
+  else o.innerHTML=`<label class="f">Indentasi<select id="oI"><option>2</option><option>4</option></select></label><label class="c"><input type="checkbox" id="oS"> Urutkan key</label>`;
+  $('#fMin').hidden=fLang==='yaml';
+  $('#fConv').hidden=fLang==='sql';
+  $('#fConv').textContent=fLang==='json'?'Ke YAML':'Ke JSON';
+}
+function stat(el,ok,msg){el.className='st '+(ok?'ok':'er');el.textContent=msg}
+function jsonLocate(s){
+  let i=0;const ws=()=>{while(/\s/.test(s[i]||''))i++};const fail=m=>{throw {i,m}};
+  const str=()=>{i++;while(i<s.length){const c=s[i];if(c==='\\'){i+=2;continue}if(c==='"'){i++;return}if(c==='\n')fail('String tidak boleh berisi baris baru (belum ditutup?)');i++}fail('String belum ditutup')};
+  const val=()=>{ws();const c=s[i];
+    if(c==='{'){i++;ws();if(s[i]==='}'){i++;return}for(;;){ws();if(s[i]==='}')fail('Koma berlebih sebelum "}"');if(s[i]!=='"')fail('Nama properti harus diapit tanda kutip ganda');str();ws();if(s[i]!==':')fail('Kurang tanda ":" setelah nama properti');i++;val();ws();if(s[i]===','){i++;continue}if(s[i]==='}'){i++;return}fail('Kurang "," atau "}"')}}
+    if(c==='['){i++;ws();if(s[i]===']'){i++;return}for(;;){ws();if(s[i]===']')fail('Koma berlebih sebelum "]"');val();ws();if(s[i]===','){i++;continue}if(s[i]===']'){i++;return}fail('Kurang "," atau "]"')}}
+    if(c==='"')return str();
+    if(c==="'")fail('String JSON harus memakai tanda kutip ganda');
+    const m=s.slice(i,i+400).match(/^-?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?/);if(m&&m[0]){i+=m[0].length;return}
+    for(const k of ['true','false','null'])if(s.startsWith(k,i)){i+=k.length;return}
+    fail(c===undefined?'JSON berakhir sebelum selesai':'Nilai tidak valid mulai "'+c+'"')};
+  try{val();ws();if(i<s.length)fail('Ada teks setelah akhir JSON');return null}catch(e){if(e.i===undefined)throw e;return e}
+}
+function jsonErr(e,src){
+  let m=String(e.message),line,col;
+  const loc=jsonLocate(src);
+  if(loc){const pre=src.slice(0,loc.i).split('\n');line=pre.length;col=pre[pre.length-1].length+1;m=loc.m}
+  if(!line)return 'JSON tidak valid: '+m;
+  const L=src.split('\n')[line-1]||'';const from=Math.max(0,col-40);
+  return `JSON tidak valid di baris ${line}, kolom ${col}\n${m.replace(/^JSON\.parse: /,'')}\n\n${L.slice(from,from+80)}\n${' '.repeat(col-1-from)}^`;
+}
+function sortKeys(v){if(Array.isArray(v))return v.map(sortKeys);if(v&&typeof v==='object')return Object.keys(v).sort().reduce((o,k)=>(o[k]=sortKeys(v[k]),o),{});return v}
+function yamlLib(){if(!window.jsyaml)throw new Error('Pustaka YAML belum termuat. Periksa koneksi internet lalu muat ulang halaman.');return window.jsyaml}
+function yamlErr(e){if(e.mark)return `YAML tidak valid di baris ${e.mark.line+1}, kolom ${e.mark.column+1}\n${e.reason}\n\n${e.mark.snippet||''}`;return e.message}
+function fRun(mode){
+  const src=fIn.value;fOut.value='';
+  if(!src.trim()){stat(fSt,false,'Masukan masih kosong.');return}
+  const ind=$('#oI')?.value, srt=$('#oS')?.checked;
+  try{
+    if(fLang==='sql'){
+      if(mode==='val'){const is=checkSQL(src);is.length?stat(fSt,false,'Ditemukan masalah:\n• '+is.join('\n• ')):stat(fSt,true,'Tidak ada masalah sintaks dasar (kurung, string, komentar, CASE/END, koma).');return}
+      const is=checkSQL(src);
+      fOut.value=mode==='min'?minSQL(src):fmtSQL(src,{indent:+ind,kcase:$('#oK').value});
+      is.length?stat(fSt,false,'Dirapikan, tetapi ada catatan:\n• '+is.join('\n• ')):stat(fSt,true,'Valid secara dasar · '+src.split('\n').length+' baris masukan');
+    }else if(fLang==='json'){
+      let v;try{v=JSON.parse(src)}catch(e){stat(fSt,false,jsonErr(e,src));return}
+      if(srt)v=sortKeys(v);
+      if(mode==='val'){stat(fSt,true,'JSON valid.');return}
+      if(mode==='conv'){fOut.value=yamlLib().dump(v,{indent:2,lineWidth:-1,noRefs:true});stat(fSt,true,'Dikonversi ke YAML.');return}
+      fOut.value=mode==='min'?JSON.stringify(v):JSON.stringify(v,null,ind==='tab'?'\t':+ind);
+      stat(fSt,true,'JSON valid · '+(mode==='min'?fOut.value.length+' karakter':'dirapikan'));
+    }else{
+      const Y=yamlLib();let docs;
+      try{docs=Y.loadAll(src)}catch(e){stat(fSt,false,yamlErr(e));return}
+      if(srt)docs=docs.map(sortKeys);
+      if(mode==='val'){stat(fSt,true,'YAML valid · '+docs.length+' dokumen.');return}
+      if(mode==='conv'){fOut.value=JSON.stringify(docs.length===1?docs[0]:docs,null,2);stat(fSt,true,'Dikonversi ke JSON.');return}
+      fOut.value=docs.map(d=>Y.dump(d,{indent:+ind,lineWidth:-1,noRefs:true,sortKeys:!!srt})).join('---\n');
+      stat(fSt,true,'YAML valid · komentar tidak dipertahankan saat dirapikan.');
+    }
+  }catch(e){stat(fSt,false,e.line?`${e.message} (baris ${e.line}, kolom ${e.col})`:e.message)}
+}
+seg($('#fLang'),b=>{fLang=b.dataset.l;fOptions();fIn.value=SAMPLES[fLang];fOut.value='';fSt.textContent='';fRun('fmt')});
+$('#fFmt').onclick=()=>fRun('fmt');$('#fMin').onclick=()=>fRun('min');$('#fVal').onclick=()=>fRun('val');$('#fConv').onclick=()=>fRun('conv');
+$('#fClear').onclick=()=>{fIn.value='';fOut.value='';fSt.textContent='';fIn.focus()};
+
+/* =====================================================
+   CRON
+   ===================================================== */
+const MONN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const DOWN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const IDM=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const IDD=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function parseCron(expr){
+  const p=expr.trim().split(/\s+/);
+  if(p.length<5||p.length>7)throw new Error('Cron harus 5 kolom (Unix) atau 6–7 kolom (Quartz). Ditemukan '+p.length+'.');
+  const q=p.length>5;
+  const [sec,min,hour,dom,mon,dow,year]=q?p:['0',...p];
+  const F={sec,min,hour,dom,mon,dow,year:year||'*',q,n:p.length};
+  const name=(v,arr,off)=>{const i=arr.indexOf(v.toUpperCase());return i<0?v:String(i+off)};
+  const exp=(f,lo,hi,label,names,off,isDow)=>{
+    const set=new Set(),spec=[];
+    if(f==='*'||f==='?'){for(let v=lo;v<=hi;v++)set.add(v);return {all:true,set,spec}}
+    for(let part of f.split(',')){
+      if(!part)throw new Error(`Kolom ${label}: ada bagian kosong.`);
+      const u=part.toUpperCase();
+      if(label==='tanggal'&&(u==='L'||u==='LW'||/^\d+W$/.test(u))){spec.push(u);continue}
+      if(isDow&&(/^[A-Z0-9]+L$/.test(u)||/^[A-Z0-9]+#\d$/.test(u))){
+        const m=u.match(/^([A-Z0-9]+)(L|#(\d))$/);let d=+(names?name(m[1],names,off):m[1]);if(isNaN(d))throw new Error(`Kolom ${label}: "${part}" tidak dikenali.`);
+        d=q?d-1:d%7;spec.push(m[2]==='L'?{d,last:true}:{d,nth:+m[3]});continue}
+      let [rng,step]=part.split('/');
+      if(step!==undefined&&!/^\d+$/.test(step))throw new Error(`Kolom ${label}: langkah "/${step}" harus angka.`);
+      let a,b;
+      if(rng==='*'||rng==='?'){a=lo;b=hi}
+      else{const [x,y]=rng.split('-');a=+(names?name(x,names,off):x);b=y===undefined?(step?hi:a):+(names?name(y,names,off):y)}
+      if([a,b].some(v=>isNaN(v)))throw new Error(`Kolom ${label}: "${part}" tidak dikenali.`);
+      const L=isDow&&!q?0:lo,H=isDow&&!q?7:hi;
+      if(a<L||b>H||a>b)throw new Error(`Kolom ${label}: "${part}" di luar rentang ${L}–${H}.`);
+      for(let v=a;v<=b;v+=(+step||1))set.add(v);
+    }
+    return {all:false,set,spec};
+  };
+  const r={F,
+    sec:exp(sec,0,59,'detik'),min:exp(min,0,59,'menit'),hour:exp(hour,0,23,'jam'),
+    dom:exp(dom,1,31,'tanggal'),mon:exp(mon,1,12,'bulan',MONN,1),
+    dow:exp(dow,q?1:0,q?7:6,'hari',DOWN,q?1:0,true),
+    year:exp(F.year,1970,2199,'tahun')};
+  // normalise dow to 0=Sunday
+  const ds=new Set();r.dow.set.forEach(v=>ds.add(q?v-1:v%7));r.dow.set=ds;
+  return r;
+}
+const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
+function domOK(r,d){
+  if(r.dom.set.has(d.getDate()))return true;
+  const y=d.getFullYear(),m=d.getMonth(),ld=lastDay(y,m),day=d.getDate(),wd=d.getDay();
+  for(const s of r.dom.spec){
+    if(s==='L'&&day===ld)return true;
+    if(s==='LW'){let x=ld;while([0,6].includes(new Date(y,m,x).getDay()))x--;if(day===x)return true}
+    if(/W$/.test(s)&&s!=='LW'){let t=Math.min(+s.slice(0,-1),ld);const tw=new Date(y,m,t).getDay();if(tw===6)t=t===1?3:t-1;else if(tw===0)t=t===ld?t-2:t+1;if(day===t)return true}
+  }
+  return false;
+}
+function dowOK(r,d){
+  const wd=d.getDay();if(r.dow.set.has(wd))return true;
+  for(const s of r.dow.spec){if(s.d!==wd)continue;const day=d.getDate();
+    if(s.last&&day+7>lastDay(d.getFullYear(),d.getMonth()))return true;
+    if(s.nth&&Math.ceil(day/7)===s.nth)return true}
+  return false;
+}
+function dayOK(r,d){
+  const dr=!r.dom.all,wr=!r.dow.all;
+  if(dr&&wr)return r.F.q?domOK(r,d)&&dowOK(r,d):domOK(r,d)||dowOK(r,d);
+  if(dr)return domOK(r,d);if(wr)return dowOK(r,d);return true;
+}
+function nextRuns(r,n=5){
+  const out=[];const d=new Date();d.setSeconds(0,0);d.setMinutes(d.getMinutes()+1);
+  const secs=[...r.sec.set].sort((a,b)=>a-b);
+  for(let g=0;g<400000&&out.length<n;g++){
+    if(!r.year.set.has(d.getFullYear())){if(d.getFullYear()>2199)break;d.setFullYear(d.getFullYear()+1,0,1);d.setHours(0,0,0,0);continue}
+    if(!r.mon.set.has(d.getMonth()+1)){d.setMonth(d.getMonth()+1,1);d.setHours(0,0,0,0);continue}
+    if(!dayOK(r,d)){d.setDate(d.getDate()+1);d.setHours(0,0,0,0);continue}
+    if(!r.hour.set.has(d.getHours())){d.setHours(d.getHours()+1,0,0,0);continue}
+    if(!r.min.set.has(d.getMinutes())){d.setMinutes(d.getMinutes()+1,0,0);continue}
+    for(const s of secs){if(out.length<n){const x=new Date(d);x.setSeconds(s);out.push(x)}}
+    d.setMinutes(d.getMinutes()+1,0,0);
+  }
+  return out;
+}
+const joinID=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' dan '+a[a.length-1];
+function partText(f,unit,nf=x=>x,q){
+  return joinID(f.split(',').map(p=>{
+    const [rng,step]=p.split('/');
+    if(rng==='*'&&step)return `setiap ${step} ${unit}`;
+    if(step){const [a,b]=rng.split('-');return b?`setiap ${step} ${unit} dari ${nf(a)} sampai ${nf(b)}`:`setiap ${step} ${unit} mulai ${nf(a)}`}
+    const [a,b]=rng.split('-');return b?`${nf(a)} sampai ${nf(b)}`:nf(a);
+  }));
+}
+function describeCron(r){
+  const F=r.F,q=F.q;
+  const mn=v=>{const u=String(v).toUpperCase();const i=MONN.indexOf(u);return IDM[i>=0?i:+v-1]||v};
+  const dn=v=>{const u=String(v).toUpperCase();let i=DOWN.indexOf(u);if(i<0)i=q?+v-1:+v%7;return IDD[i]??v};
+  const isNum=s=>/^\d+$/.test(s);
+  let time;
+  const hrList=/^\d+(,\d+)*$/.test(F.hour);
+  if(isNum(F.min)&&hrList&&isNum(F.sec)){
+    time='pukul '+joinID(F.hour.split(',').map(h=>pad(h)+':'+pad(F.min)+(+F.sec?':'+pad(F.sec):'')));
+  }else{
+    let m;
+    if(F.min==='*')m='setiap menit';else if(/^(\*|0)\/\d+$/.test(F.min))m='setiap '+F.min.split('/')[1]+' menit';
+    else if(+F.min===0&&F.hour==='*')m='setiap jam tepat (menit ke-00)';
+    else if(isNum(F.min))m='pada menit ke-'+F.min;else if(/\//.test(F.min))m=partText(F.min,'menit');else m='pada menit '+partText(F.min,'menit');
+    let h='';
+    if(F.hour==='*')h=/^setiap/.test(m)?'':'setiap jam';
+    else if(/^(\*|0)\/\d+$/.test(F.hour))h='setiap '+F.hour.split('/')[1]+' jam';
+    else if(/^\d+-\d+$/.test(F.hour)){const [a,b]=F.hour.split('-');h=`antara pukul ${pad(a)}:00 dan ${pad(b)}:59`}
+    else if(hrList)h='pada jam '+joinID(F.hour.split(',').map(x=>pad(x)+':00'));
+    else h='pada jam '+partText(F.hour,'jam',x=>pad(x)+':00');
+    let s='';
+    if(q&&F.sec!=='0'){s=F.sec==='*'?'setiap detik':/^\*\/\d+$/.test(F.sec)?'setiap '+F.sec.slice(2)+' detik':'pada detik '+partText(F.sec,'detik')}
+    time=[s,m,h].filter(Boolean).join(', ');
+  }
+  const dR=!r.dom.all,wR=!r.dow.all;let dt='',wt='';
+  if(dR){const u=F.dom.toUpperCase();
+    dt=u==='L'?'pada hari terakhir setiap bulan':u==='LW'?'pada hari kerja terakhir setiap bulan':/^\d+W$/.test(u)?`pada hari kerja terdekat dari tanggal ${u.slice(0,-1)}`:/^\*\/\d+$/.test(F.dom)?`setiap ${F.dom.slice(2)} hari`:'pada tanggal '+partText(F.dom,'hari')}
+  if(wR){const u=F.dow.toUpperCase();let m;
+    if((m=u.match(/^([A-Z0-9]+)L$/)))wt=`pada hari ${dn(m[1])} terakhir setiap bulan`;
+    else if((m=u.match(/^([A-Z0-9]+)#(\d)$/)))wt=`pada hari ${dn(m[1])} ke-${m[2]} setiap bulan`;
+    else wt='setiap hari '+partText(F.dow,'hari',dn)}
+  const day=!dR&&!wR?'setiap hari':dR&&wR?(q?dt+' yang jatuh '+wt.replace(/^setiap /,'pada '):dt+' atau '+wt):(dt||wt);
+  const mo=r.mon.all?'':/^\*\/\d+$/.test(F.mon)?'setiap '+F.mon.slice(2)+' bulan':'di bulan '+partText(F.mon,'bulan',mn);
+  const yr=F.year==='*'?'':'tahun '+partText(F.year,'tahun');
+  const s=[time,day,mo,yr].filter(Boolean).join(', ');
+  return s.charAt(0).toUpperCase()+s.slice(1)+'.';
+}
+const fmtRun=new Intl.DateTimeFormat('id-ID',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function cronUpdate(){
+  const v=$('#cIn').value;
+  try{
+    const r=parseCron(v);$('#cErr').textContent='';$('#cErr').className='st';
+    const labels=r.F.q?['detik','menit','jam','tanggal','bulan','hari'].concat(r.F.n===7?['tahun']:[]):['menit','jam','tanggal','bulan','hari'];
+    const parts=v.trim().split(/\s+/);
+    $('#cFields').className='fields'+(r.F.q?' q'+r.F.n:'');
+    $('#cFields').innerHTML=parts.map((p,i)=>`<div><b>${esc(p)}</b>${labels[i]}</div>`).join('');
+    $('#cSay').textContent=describeCron(r);
+    const runs=nextRuns(r);
+    $('#cRuns').innerHTML=runs.length?runs.map(d=>`<li>${esc(fmtRun.format(d))}</li>`).join(''):'<li>Tidak ada jadwal dalam rentang yang dihitung.</li>';
+  }catch(e){stat($('#cErr'),false,e.message);$('#cSay').textContent='';$('#cRuns').innerHTML='';$('#cFields').innerHTML=''}
+}
+const CPRE=[['*/15 * * * *','Tiap 15 menit'],['0 * * * *','Tiap jam'],['0 2 * * *','Harian 02:00'],['30 2 * * 1-5','Hari kerja 02:30'],['0 6 1 * *','Tanggal 1, 06:00'],['0 0 1 1,4,7,10 *','Tiap kuartal'],['0 0 18 L * ?','Quartz: akhir bulan 18:00'],['0 0/30 8-17 ? * MON-FRI','Quartz: 30 menit jam kerja']];
+$('#cPre').innerHTML=CPRE.map(([c,l])=>`<button data-c="${esc(c)}">${esc(l)}</button>`).join('');
+$('#cPre').onclick=e=>{const b=e.target.closest('button');if(b){$('#cIn').value=b.dataset.c;cronUpdate()}};
+$('#cIn').addEventListener('input',cronUpdate);
+
+/* text -> cron */
+function textToCron(txt){
+  let t=' '+txt.toLowerCase().replace(/jum'at/g,'jumat').replace(/\s+/g,' ')+' ';
+  const notes=[];let min=null,hour='*',dom='*',mon='*',dow='*',m;
+  const DAYS={minggu:0,ahad:0,sunday:0,sun:0,senin:1,monday:1,mon:1,selasa:2,tuesday:2,tue:2,rabu:3,wednesday:3,wed:3,kamis:4,thursday:4,thu:4,jumat:5,friday:5,fri:5,sabtu:6,saturday:6,sat:6};
+  const MONS={januari:1,january:1,jan:1,februari:2,february:2,feb:2,maret:3,march:3,mar:3,april:4,apr:4,mei:5,may:5,juni:6,june:6,jun:6,juli:7,july:7,jul:7,agustus:8,august:8,aug:8,agu:8,september:9,sep:9,sept:9,oktober:10,october:10,oct:10,okt:10,november:11,nov:11,desember:12,december:12,dec:12,des:12};
+  if((m=t.match(/(?:setiap|tiap|every)\s+(\d+)\s*(?:menit|minutes?|mins?)/))){min='*/'+m[1];hour='*'}
+  else if(/(?:setiap|tiap|every)\s+menit|every minute/.test(t)){min='*';hour='*'}
+  else if((m=t.match(/(?:setiap|tiap|every)\s+(\d+)\s*(?:jam|hours?)/))){hour='*/'+m[1]}
+  else if(/(?:setiap|tiap|every)\s+jam|hourly|every hour/.test(t)){hour='*'}
+  if(min===null&&(m=t.match(/(?:menit ke-?\s*|at minute |past minute )(\d{1,2})/)))min=m[1];
+  // jam spesifik
+  const times=[];const re=/(?:jam|pukul|pkl\.?|at)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pagi|siang|sore|malam|am|pm)?/g;
+  while((m=re.exec(t))){let h=+m[1];const mi=m[2]?+m[2]:0,ap=m[3];
+    if(ap==='pm'||ap==='sore'||ap==='malam'){if(h<12)h+=12;if(ap==='malam'&&h===24)h=0}
+    if(ap==='siang'&&h<11)h+=12;if((ap==='pagi'||ap==='am')&&h===12)h=0;
+    if(h>23||mi>59){notes.push('Jam "'+m[0].trim()+'" di luar rentang, diabaikan.');continue}
+    times.push([h,mi])}
+  if(times.length&&!/^\*\//.test(hour)&&!(min&&min.startsWith('*'))){
+    const mins=[...new Set(times.map(x=>x[1]))];
+    if(mins.length>1)notes.push('Beberapa jam dengan menit berbeda tidak bisa digabung dalam satu cron; dipakai menit '+pad(mins[0])+'.');
+    min=String(mins[0]);hour=[...new Set(times.map(x=>x[0]))].sort((a,b)=>a-b).join(',');
+  }else if(times.length&&/^\*\//.test(hour)){min=String(times[0][1])}
+  // rentang jam kerja, mis. "antara jam 8 dan 17"
+  if((m=t.match(/antara (?:jam |pukul )?(\d{1,2})\D+(\d{1,2})/))||(m=t.match(/between (\d{1,2})\D+(\d{1,2})/))){hour=m[1]+'-'+m[2];if(min===null)min='0'}
+  // hari
+  if(/hari kerja|weekdays?|senin\s*(?:-|sampai|s\.?\s*d\.?|hingga)\s*jumat|monday (?:to|through|-) friday/.test(t))dow='1-5';
+  else if(/akhir pekan|weekends?/.test(t))dow='0,6';
+  else{
+    const found=new Set();
+    for(const [k,v] of Object.entries(DAYS)){if(k==='minggu')continue;if(new RegExp('\\b'+k+'\\b').test(t))found.add(v)}
+    if(/hari minggu|\bahad\b|\bsunday\b/.test(t)||(/\bminggu\b/.test(t)&&found.size))found.add(0);
+    if(found.size)dow=[...found].sort((a,b)=>a-b).join(',');
+    else if(/(setiap|tiap) minggu\b|mingguan|weekly|every week/.test(t)){dow='1';notes.push('"Setiap minggu" tanpa nama hari diasumsikan hari Senin.')}
+  }
+  // tanggal
+  if(/akhir bulan|hari terakhir|last day/.test(t)){dom='L';notes.push('Hari terakhir bulan (L) hanya didukung Quartz; cron Unix murni tidak mengenalnya.')}
+  else if((m=t.match(/tanggal\s+(\d{1,2}(?:\s*(?:,|dan|-|sampai|s\.?d\.?)\s*\d{1,2})*)/))||(m=t.match(/(?:on the |day )(\d{1,2})(?:st|nd|rd|th)?/))){
+    dom=m[1].replace(/\s*(sampai|s\.?d\.?)\s*/g,'-').replace(/\s*dan\s*/g,',').replace(/\s+/g,'')}
+  // bulan
+  const ms=new Set();for(const [k,v] of Object.entries(MONS)){if(new RegExp('\\b'+k+'\\b').test(t)&&!(k==='mar'&&/\bmaret\b/.test(t)))ms.add(v)}
+  if((m=t.match(/(?:setiap|tiap|every)\s+(\d+)\s*(?:bulan|months?)/))){mon='1/'+m[1];if(dom==='*'&&dow==='*')dom='1'}
+  else if(/kuartal|triwulan|quarterly|every quarter/.test(t)){mon='1,4,7,10';if(dom==='*')dom='1'}
+  else if(/tahunan|setiap tahun|tiap tahun|yearly|annually/.test(t)){if(!ms.size)mon='1';if(dom==='*')dom='1'}
+  if(ms.size&&mon==='*')mon=[...ms].sort((a,b)=>a-b).join(',');
+  if(/bulanan|setiap bulan|tiap bulan|monthly|every month/.test(t)&&dom==='*'&&dow==='*')dom='1';
+  if(min===null){min='0';if(hour==='*'&&(dom!=='*'||dow!=='*'||mon!=='*'||/hari|day|daily|harian/.test(t))){hour='0';if(!times.length)notes.push('Jam tidak disebut; dipakai 00:00.')}}
+  if(min==='0'&&hour==='*'&&!/jam|hour/.test(t)&&!times.length&&dom==='*'&&dow==='*'&&mon==='*')notes.push('Tidak ada pola yang dikenali; hasil default tiap jam.');
+  const unix=[min,hour,dom,mon,dow].join(' ');
+  const qd=dow==='*'?'?':dow.replace(/\d/g,d=>DOWN[+d]);
+  const qdom=dow==='*'?dom:'?';
+  if(dow!=='*'&&dom!=='*')notes.push('Quartz tidak boleh mengisi tanggal dan hari sekaligus; di versi Quartz tanggal diganti "?".');
+  const quartz=['0',min,hour,qdom,mon,qd].join(' ');
+  return {unix,quartz,notes};
+}
+function hRun(){
+  const r=textToCron($('#hIn').value);$('#hU').value=r.unix;$('#hQ').value=r.quartz;
+  $('#hW').innerHTML=r.notes.map(n=>`<li>${esc(n)}</li>`).join('');
+}
+const HPRE=['setiap 15 menit','setiap jam pada menit ke-5','setiap hari jam 02:00','hari kerja jam 7.30 pagi','setiap senin dan kamis pukul 18:00','tanggal 1 dan 15 jam 6 pagi','akhir bulan jam 11 malam','tiap kuartal jam 1','antara jam 8 dan 17 setiap 30 menit hari kerja','every friday at 5 pm'];
+$('#hPre').innerHTML=HPRE.map(h=>`<button>${esc(h)}</button>`).join('');
+$('#hPre').onclick=e=>{const b=e.target.closest('button');if(b){$('#hIn').value=b.textContent;hRun()}};
+$('#hGo').onclick=hRun;$('#hIn').addEventListener('keydown',e=>{if(e.key==='Enter')hRun()});
+$('#hUse').onclick=()=>{$('#cIn').value=$('#hU').value;cronUpdate();$('#cIn').scrollIntoView({behavior:'smooth',block:'center'})};
+
+/* =====================================================
+   DDL FROM CSV
+   ===================================================== */
+function detectDelim(txt){
+  const line=txt.split(/\r?\n/).find(l=>l.trim())||'';const c={',':0,';':0,'\t':0,'|':0};let q=false;
+  for(const ch of line){if(ch==='"')q=!q;else if(!q&&ch in c)c[ch]++}
+  return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][1]?Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]:',';
+}
+function parseCSV(txt,d,max=50000){
+  const rows=[];let row=[],f='',q=false,i=0;
+  while(i<txt.length){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i+=2;continue}q=false;i++;continue}f+=c;i++;continue}
+    if(c==='"'&&f===''){q=true;i++;continue}
+    if(c===d){row.push(f);f='';i++;continue}
+    if(c==='\r'){i++;continue}
+    if(c==='\n'){row.push(f);rows.push(row);row=[];f='';i++;if(rows.length>max)break;continue}
+    f+=c;i++}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.length>1||r[0]!=='');
+}
+const RANK={null:0,bool:1,int:2,bigint:3,decimal:4,double:5,date:10,timestamp:11,string:20};
+function typeOf(v){
+  const s=v.trim();
+  if(s===''||/^(null|na|n\/a|nan|none|-)$/i.test(s))return {t:'null'};
+  if(/^(true|false|yes|no|ya|tidak)$/i.test(s))return {t:'bool'};
+  if(/^-?\d+$/.test(s)){
+    if(/^-?0\d/.test(s))return {t:'string',len:s.length};
+    const n=s.replace('-','');if(n.length>18)return n.length>38?{t:'string',len:s.length}:{t:'decimal',ip:n.length,sc:0};
+    const x=Number(s);return {t:Math.abs(x)<=2147483647?'int':'bigint'}}
+  if(/^-?\d*\.\d+$/.test(s)||/^-?\d+\.\d*$/.test(s)){const [a,b='']=s.replace('-','').split('.');if(a.length+b.length>38)return {t:'double'};return {t:'decimal',ip:Math.max(a.replace(/^0+/,'').length,1),sc:b.length}}
+  if(/^-?\d+(\.\d+)?[eE][-+]?\d+$/.test(s))return {t:'double'};
+  let m;
+  if((m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/))&&validD(+m[1],+m[2],+m[3]))return {t:'date'};
+  if((m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/))&&(validD(+m[3],+m[2],+m[1])||validD(+m[3],+m[1],+m[2])))return {t:'date',fmt:'dmy'};
+  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?$/))&&validD(+m[1],+m[2],+m[3]))return {t:'timestamp',tz:!!m[8]};
+  return {t:'string',len:[...s].length};
+}
+function validD(y,mo,d){return mo>=1&&mo<=12&&d>=1&&d<=new Date(y,mo,0).getDate()}
+function merge(a,b){
+  if(a.t==='null')return {...b};if(b.t==='null')return a;
+  const len=Math.max(a.len||0,b.len||0);
+  if(a.t===b.t){if(a.t==='decimal')return {t:'decimal',ip:Math.max(a.ip,b.ip),sc:Math.max(a.sc,b.sc)};return {...a,len,tz:a.tz||b.tz,fmt:a.fmt||b.fmt}}
+  const num=['bool','int','bigint','decimal','double'];
+  if(num.includes(a.t)&&num.includes(b.t)&&a.t!=='bool'&&b.t!=='bool'){
+    const hi=RANK[a.t]>RANK[b.t]?a:b,lo=hi===a?b:a;
+    if(hi.t==='decimal')return {t:'decimal',ip:Math.max(hi.ip,lo.t==='bigint'?19:lo.t==='int'?10:lo.ip||1),sc:hi.sc};
+    return {...hi}}
+  if((a.t==='date'&&b.t==='timestamp')||(a.t==='timestamp'&&b.t==='date'))return {t:'timestamp',tz:a.tz||b.tz};
+  return {t:'string',len};
+}
+let ddlCols=[];
+function snake(s){return s.trim().replace(/([a-z0-9])([A-Z])/g,'$1_$2').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'col'}
+function ddlAnalyze(){
+  const txt=$('#dIn').value;const dSel=$('#dDelim').value;const d=dSel==='auto'?detectDelim(txt):dSel;
+  if(!txt.trim()){ddlCols=[];$('#dSchema').innerHTML='';$('#dOut').value='';stat($('#dSt'),false,'Belum ada data CSV.');return}
+  const rows=parseCSV(txt,d);const head=$('#dHead').checked;
+  const width=Math.max(...rows.map(r=>r.length));
+  const names=head?rows[0]:Array.from({length:width},(_,i)=>'col_'+(i+1));
+  const data=head?rows.slice(1):rows;
+  const used=new Set();
+  ddlCols=Array.from({length:width},(_,i)=>{
+    let raw=(names[i]??'').trim()||'col_'+(i+1);let n=$('#dSnake').checked?snake(raw):raw;
+    if(/^\d/.test(n))n='c_'+n;let base=n,k=2;while(used.has(n.toLowerCase()))n=base+'_'+k++;used.add(n.toLowerCase());
+    let ty={t:'null'},nulls=0,sample='';
+    for(const r of data){const v=r[i]??'';const tt=typeOf(v);if(tt.t==='null')nulls++;else if(!sample)sample=v;ty=merge(ty,tt)}
+    if(ty.t==='null')ty={t:'string',len:50};
+    const gen={bool:'BOOLEAN',int:'INT',bigint:'BIGINT',decimal:'DECIMAL',double:'DOUBLE',date:'DATE',timestamp:'TIMESTAMP',string:'STRING'}[ty.t];
+    return {raw,name:n,ty,gen,nulls,sample};
+  });
+  const dname={',':'koma',';':'titik koma','\t':'tab','|':'pipa'}[d];
+  stat($('#dSt'),true,`${data.length.toLocaleString('id-ID')} baris data · ${width} kolom · pemisah ${dname}`+(rows.length>50000?' · dianalisis 50.000 baris pertama':''));
+  $('#dSchema').innerHTML='<thead><tr><th>Kolom</th><th>Nama</th><th>Tipe</th><th class="n">Kosong</th><th>Contoh</th></tr></thead><tbody>'+
+    ddlCols.map((c,i)=>`<tr><td>${esc(c.raw)}</td><td><input data-i="${i}" class="cn mono" value="${esc(c.name)}" style="width:150px"></td><td><select data-i="${i}" class="ct">${['STRING','INT','BIGINT','DECIMAL','DOUBLE','BOOLEAN','DATE','TIMESTAMP'].map(g=>`<option${g===c.gen?' selected':''}>${g}</option>`).join('')}</select></td><td class="n">${c.nulls}</td><td>${esc(String(c.sample).slice(0,28))}</td></tr>`).join('')+'</tbody>';
+  ddlRender();
+}
+const roundLen=n=>[50,100,255,500,1000,4000,8000].find(x=>x>=n)||'MAX';
+function ddlRender(){
+  if(!ddlCols.length)return;
+  const tgt=segVal($('#dTgt'),'t'),nn=$('#dNN').checked;
+  let full=$('#dName').value.trim()||'my_table';
+  const qi={delta:s=>/^[A-Za-z_]\w*$/.test(s)?s:'`'+s.replace(/`/g,'``')+'`',fwh:s=>'['+s.replace(/]/g,']]')+']',mssql:s=>'['+s.replace(/]/g,']]')+']',pg:s=>/^[a-z_][a-z0-9_]*$/.test(s)?s:'"'+s.replace(/"/g,'""')+'"',pyspark:s=>s}[tgt];
+  const tname=full.split('.').map(qi).join('.');
+  const T=c=>{const ty=c.ty,g=c.gen;
+    const len=ty.t==='string'?ty.len||1:{BOOLEAN:5,INT:11,BIGINT:20,DECIMAL:40,DOUBLE:30,DATE:10,TIMESTAMP:35}[c.gen]||50;
+    const p=ty.t==='decimal'?Math.min(38,Math.max(ty.ip+ty.sc,1)):18,s=ty.t==='decimal'?Math.min(ty.sc,p):2;
+    const P=p<=18&&ty.ip+s<=18?18:38;
+    const dec=`DECIMAL(${P},${s})`;
+    if(tgt==='delta')return {STRING:'STRING',INT:'INT',BIGINT:'BIGINT',DECIMAL:dec,DOUBLE:'DOUBLE',BOOLEAN:'BOOLEAN',DATE:'DATE',TIMESTAMP:'TIMESTAMP'}[g];
+    if(tgt==='fwh'){const L=roundLen(len);return {STRING:`VARCHAR(${L==='MAX'||L>8000?'MAX':L})`,INT:'INT',BIGINT:'BIGINT',DECIMAL:dec,DOUBLE:'FLOAT',BOOLEAN:'BIT',DATE:'DATE',TIMESTAMP:'DATETIME2(6)'}[g]}
+    if(tgt==='mssql'){const L=roundLen(len);return {STRING:`NVARCHAR(${L==='MAX'||L>4000?'MAX':L})`,INT:'INT',BIGINT:'BIGINT',DECIMAL:dec,DOUBLE:'FLOAT',BOOLEAN:'BIT',DATE:'DATE',TIMESTAMP:ty.tz?'DATETIMEOFFSET(3)':'DATETIME2(3)'}[g]}
+    if(tgt==='pg'){const L=roundLen(len);return {STRING:L==='MAX'||L>1000?'TEXT':`VARCHAR(${L})`,INT:'INTEGER',BIGINT:'BIGINT',DECIMAL:`NUMERIC(${P},${s})`,DOUBLE:'DOUBLE PRECISION',BOOLEAN:'BOOLEAN',DATE:'DATE',TIMESTAMP:ty.tz?'TIMESTAMPTZ':'TIMESTAMP'}[g]}
+    return {STRING:'StringType()',INT:'IntegerType()',BIGINT:'LongType()',DECIMAL:`DecimalType(${P}, ${s})`,DOUBLE:'DoubleType()',BOOLEAN:'BooleanType()',DATE:'DateType()',TIMESTAMP:'TimestampType()'}[g];
+  };
+  let out;
+  if(tgt==='pyspark'){
+    out='from pyspark.sql.types import *\n\nschema = StructType([\n'+ddlCols.map(c=>`    StructField("${c.name.replace(/"/g,'\\"')}", ${T(c)}, ${nn&&!c.nulls?'False':'True'}),`).join('\n')+'\n])\n\ndf = (spark.read\n      .option("header", True)\n      .schema(schema)\n      .csv("Files/raw/'+snake(full.split('.').pop())+'.csv"))';
+    if(ddlCols.some(c=>c.ty.fmt==='dmy'&&c.gen==='DATE'))out=out.replace('.schema(schema)','.option("dateFormat", "dd/MM/yyyy")\n      .schema(schema)');
+  }else{
+    const w=Math.max(...ddlCols.map(c=>qi(c.name).length));
+    const lines=ddlCols.map(c=>`    ${qi(c.name).padEnd(w)}  ${T(c)}${nn&&!c.nulls?' NOT NULL':''}`);
+    out=(tgt==='delta'?'CREATE TABLE IF NOT EXISTS ':tgt==='pg'?'CREATE TABLE IF NOT EXISTS ':'CREATE TABLE ')+tname+' (\n'+lines.join(',\n')+'\n)'+(tgt==='delta'?'\nUSING DELTA':'')+';';
+    if(ddlCols.some(c=>c.ty.fmt==='dmy'&&c.gen==='DATE'))out+='\n\n-- Catatan: ada kolom tanggal berformat dd/mm/yyyy. Saat memuat, tentukan formatnya\n-- (Spark: dateFormat "dd/MM/yyyy"; T-SQL: CONVERT(date, x, 103); Postgres: to_date(x, \'DD/MM/YYYY\')).';
+  }
+  $('#dOut').value=out;
+}
+$('#dSchema').addEventListener('input',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;if(e.target.classList.contains('cn'))ddlCols[i].name=e.target.value.trim()||ddlCols[i].name;else ddlCols[i].gen=e.target.value;ddlRender()});
+seg($('#dTgt'),()=>{const t=segVal($('#dTgt'),'t');const n=$('#dName');if(t==='delta'||t==='pyspark')n.value=n.value.replace(/^dbo\./i,'');else if((t==='mssql'||t==='fwh')&&!n.value.includes('.'))n.value='dbo.'+n.value;else if(t==='pg')n.value=n.value.replace(/^dbo\./i,'public.');ddlRender()});
+['dIn','dDelim','dHead','dSnake'].forEach(id=>$('#'+id).addEventListener(id==='dIn'?'input':'change',ddlAnalyze));
+$('#dNN').onchange=ddlRender;$('#dName').oninput=ddlRender;
+function loadFile(f){if(!f)return;if(f.size>60e6){stat($('#dSt'),false,'File lebih dari 60 MB; potong dulu beberapa ribu baris pertama.');return}stat($('#dSt'),true,'Membaca '+f.name+' ...');const r=new FileReader();r.onerror=()=>stat($('#dSt'),false,'File tidak bisa dibaca. Pastikan formatnya CSV/teks, lalu coba lagi.');r.onload=()=>{$('#dIn').value=r.result;const base=f.name.replace(/\.[^.]+$/,'');const t=segVal($('#dTgt'),'t');$('#dName').value=((t==='mssql'||t==='fwh')?'dbo.':'')+snake(base);ddlAnalyze()};r.readAsText(f)}
+const drop=$('#dDrop');
+drop.onclick=e=>{if(e.target.id!=='dFile')$('#dFile').click()};drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#dFile').click()}};
+$('#dFile').onchange=e=>loadFile(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');loadFile(e.dataTransfer.files[0])};
+$('#dIn').value=`Order ID,Customer Name,Order Date,Ship Time,Amount,Qty,Is Paid,Postal Code,Notes
+SO-0001,Budi Santoso,2026-01-05,2026-01-06 09:15:00,1250000.50,3,true,012340,
+SO-0002,Siti Rahma,2026-01-05,2026-01-07 14:02:11,875000,1,false,40115,Kirim sore
+SO-0003,"Wijaya, PT",2026-01-06,,15230000.75,12,true,60231,"Pesanan ""grosir"""
+SO-0004,Andi Pratama,2026-01-07,2026-01-08 08:00:00,99000,1,yes,10110,`;
+
+/* =====================================================
+   DIALECT CONVERTER
+   ===================================================== */
+function protect(sql){
+  const store=[];const out=sql.replace(/'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g,m=>{store.push(m);return '\u0001'+(store.length-1)+'\u0001'});
+  return {out,restore:s=>s.replace(/\u0001(\d+)\u0001/g,(_,i)=>store[+i])};
+}
+function splitArgs(s){const a=[];let d=0,cur='';for(const c of s){if(c==='(')d++;if(c===')')d--;if(c===','&&d===0){a.push(cur.trim());cur='';continue}cur+=c}if(cur.trim()||a.length)a.push(cur.trim());return a}
+function rw(sql,name,fn){
+  const re=new RegExp('(^|[^\\w.@$`"\\]])('+name+')\\s*\\(','i');
+  let out='',rest=sql,guard=0;
+  while(guard++<5000){
+    const m=re.exec(rest);if(!m){out+=rest;break}
+    const start=m.index+m[1].length,open=m.index+m[0].length-1;
+    let d=0,j=open;for(;j<rest.length;j++){if(rest[j]==='(')d++;else if(rest[j]===')'){d--;if(d===0)break}}
+    if(j>=rest.length){out+=rest;break}
+    const args=splitArgs(rest.slice(open+1,j)).map(a=>rw(a,name,fn));
+    const rep=fn(args,m[2]);
+    out+=rest.slice(0,start)+(rep==null?m[2]+'('+args.join(', ')+')':rep);
+    rest=rest.slice(j+1);
+  }
+  return out;
+}
+const ren=(s,from,to)=>rw(s,from,a=>to+'('+a.join(', ')+')');
+const UNITS={d:'DAY',dd:'DAY',day:'DAY',days:'DAY',m:'MONTH',mm:'MONTH',month:'MONTH',months:'MONTH',yy:'YEAR',yyyy:'YEAR',year:'YEAR',years:'YEAR',hh:'HOUR',hour:'HOUR',hours:'HOUR',mi:'MINUTE',n:'MINUTE',minute:'MINUTE',minutes:'MINUTE',ss:'SECOND',s:'SECOND',second:'SECOND',seconds:'SECOND',wk:'WEEK',ww:'WEEK',week:'WEEK',weeks:'WEEK',qq:'QUARTER',q:'QUARTER',quarter:'QUARTER',dw:'WEEKDAY',weekday:'WEEKDAY',dy:'DAYOFYEAR',y:'DAYOFYEAR',dayofyear:'DAYOFYEAR',isowk:'ISO_WEEK',isoww:'ISO_WEEK',iso_week:'ISO_WEEK',ms:'MILLISECOND',millisecond:'MILLISECOND'};
+const unit=x=>UNITS[String(x).replace(/['"`]/g,'').trim().toLowerCase()]||String(x).toUpperCase();
+function topToLimit(s,W){
+  return s.split(';').map(st=>{
+    const re=/\bSELECT(\s+DISTINCT)?\s+TOP\s*\(?\s*(\d+)\s*\)?(\s+PERCENT)?(\s+WITH\s+TIES)?/i;
+    const m=st.match(re);if(!m)return st;
+    if(m[3]||m[4]){W.push('TOP ... PERCENT / WITH TIES tidak punya padanan langsung; dibiarkan, perlu disesuaikan manual.');return st}
+    if((st.match(/\bTOP\b/gi)||[]).length>1)W.push('Ada lebih dari satu TOP (subquery); hanya TOP pertama yang diubah ke LIMIT.');
+    const body=st.replace(re,(_,d)=>'SELECT'+(d||'')+' ');const tail=body.match(/\s*$/)[0];
+    return body.slice(0,body.length-tail.length)+'\nLIMIT '+m[2]+tail;
+  }).join(';');
+}
+function limitToTop(s,W){
+  return s.split(';').map(st=>{
+    const m=st.match(/\s+LIMIT\s+(\d+)(?:\s+OFFSET\s+(\d+))?\s*$/i)||st.match(/\s+OFFSET\s+(\d+)\s+LIMIT\s+(\d+)\s*$/i);
+    if(!m)return st;
+    let lim=m[1],off=m[2];if(/^\s+OFFSET/i.test(m[0])){lim=m[2];off=m[1]}
+    const tail=st.match(/\s*$/)[0];let body=st.slice(0,m.index);
+    if(off){if(/\bORDER\s+BY\b/i.test(body))return body+`\nOFFSET ${off} ROWS FETCH NEXT ${lim} ROWS ONLY`+tail;W.push('OFFSET di T-SQL memerlukan ORDER BY; ditambahkan TOP saja, OFFSET diabaikan.')}
+    return body.replace(/\bSELECT(\s+DISTINCT)?\b/i,(x)=>x+' TOP ('+lim+')')+tail;
+  }).join(';');
+}
+function tsqlToSpark(s,W){
+  s=s.replace(/^\s*GO\s*$/gim,'');
+  if(/WITH\s*\(\s*NOLOCK\s*\)/i.test(s)){s=s.replace(/\s*WITH\s*\(\s*NOLOCK\s*\)/gi,'');W.push('Hint WITH (NOLOCK) dihapus; Delta tidak memakai locking hint.')}
+  s=s.replace(/\bN(\u0001\d+\u0001)/g,'$1');
+  s=s.replace(/\[([^\]\n]+)\]/g,'`$1`');
+  s=topToLimit(s,W);
+  ['GETDATE','SYSDATETIME','CURRENT_TIMESTAMP'].forEach(f=>s=rw(s,f,()=>'current_timestamp()'));
+  ['GETUTCDATE','SYSUTCDATETIME'].forEach(f=>s=rw(s,f,()=>{W.push(f+'() → current_timestamp(): hasilnya mengikuti zona waktu sesi Spark (default UTC di Fabric).');return 'current_timestamp()'}));
+  s=s.replace(/\bCURRENT_TIMESTAMP\b(?!\s*\()/gi,'current_timestamp()');
+  s=rw(s,'ISNULL',a=>`coalesce(${a.join(', ')})`);
+  s=rw(s,'LEN',a=>{W.push('LEN() mengabaikan spasi di akhir, length() di Spark tidak. Tambah rtrim() bila perlu.');return `length(${a[0]})`});
+  s=ren(s,'DATALENGTH','octet_length');
+  s=rw(s,'CHARINDEX',a=>a.length>2?`locate(${a[0]}, ${a[1]}, ${a[2]})`:`instr(${a[1]}, ${a[0]})`);
+  s=rw(s,'IIF',a=>`CASE WHEN ${a[0]} THEN ${a[1]} ELSE ${a[2]} END`);
+  s=rw(s,'TRY_CONVERT',a=>`try_cast(${a[1]} AS ${a[0]})`);
+  s=rw(s,'CONVERT',a=>{if(a.length>2)W.push('CONVERT dengan style '+a[2]+' diubah ke CAST; format tanggal/angka mungkin perlu date_format() atau to_date(x, pola).');return `CAST(${a[1]} AS ${a[0]})`});
+  s=rw(s,'DATEADD',a=>{const u=unit(a[0]);if(u==='DAY'){W.push('DATEADD(day) → date_add(): hasilnya bertipe DATE; komponen jam hilang. Pakai timestampadd(DAY, …) bila perlu jam.');return `date_add(${a[2]}, ${a[1]})`}if(u==='MONTH')return `add_months(${a[2]}, ${a[1]})`;if(u==='YEAR')return `add_months(${a[2]}, (${a[1]}) * 12)`;return `timestampadd(${u}, ${a[1]}, ${a[2]})`});
+  s=rw(s,'DATEDIFF',a=>{const u=unit(a[0]);if(u==='DAY')return `datediff(${a[2]}, ${a[1]})`;W.push('DATEDIFF('+u+') → timestampdiff(): T-SQL menghitung batas unit yang dilewati, Spark menghitung unit penuh; hasil bisa selisih 1.');return `timestampdiff(${u}, ${a[1]}, ${a[2]})`});
+  s=rw(s,'DATEPART',a=>{const u=unit(a[0]);if(u==='WEEKDAY')return `dayofweek(${a[1]})`;if(u==='DAYOFYEAR')return `dayofyear(${a[1]})`;if(u==='ISO_WEEK')return `weekofyear(${a[1]})`;return `extract(${u} FROM ${a[1]})`});
+  s=rw(s,'DATENAME',a=>{const u=unit(a[0]);if(u==='MONTH')return `date_format(${a[1]}, 'MMMM')`;if(u==='WEEKDAY')return `date_format(${a[1]}, 'EEEE')`;return `CAST(extract(${u} FROM ${a[1]}) AS STRING)`});
+  s=rw(s,'EOMONTH',a=>a.length>1?`last_day(add_months(${a[0]}, ${a[1]}))`:`last_day(${a[0]})`);
+  s=rw(s,'NEWID',()=>'uuid()');
+  s=rw(s,'STRING_AGG',a=>{if(/WITHIN\s+GROUP/i.test(s))W.push('STRING_AGG … WITHIN GROUP (ORDER BY) tidak dijamin urutannya di Spark; pakai array_sort atau sort_array.');return `concat_ws(${a[1]}, collect_list(${a[0]}))`});
+  s=s.replace(/\s*WITHIN\s+GROUP\s*\([^)]*\)/gi,'');
+  s=rw(s,'FORMAT',a=>{W.push('FORMAT() → date_format(): pola .NET dan Java mirip tapi tidak identik (misal "tt"); cek hasilnya.');return `date_format(${a[0]}, ${a[1]})`});
+  s=rw(s,'SPACE',a=>`repeat(' ', ${a[0]})`);
+  s=ren(s,'REPLICATE','repeat');
+  s=s.replace(/\b(?:N?VARCHAR|N?CHAR)\s*\(\s*(?:MAX|\d+)\s*\)/gi,'STRING').replace(/\bN?TEXT\b(?!\s*\()/gi,'STRING').replace(/\bNVARCHAR\b/gi,'STRING')
+     .replace(/\b(?:DATETIME2|DATETIME|SMALLDATETIME)(\s*\(\s*\d+\s*\))?/gi,'TIMESTAMP')
+     .replace(/\bDATETIMEOFFSET(\s*\(\s*\d+\s*\))?/gi,()=>{W.push('DATETIMEOFFSET → TIMESTAMP: offset zona waktu tidak disimpan di Spark.');return 'TIMESTAMP'})
+     .replace(/\bBIT\b/gi,'BOOLEAN').replace(/\bUNIQUEIDENTIFIER\b/gi,'STRING').replace(/\bSMALLMONEY\b/gi,'DECIMAL(10,4)').replace(/\bMONEY\b/gi,'DECIMAL(19,4)')
+     .replace(/\bFLOAT\b(\s*\(\s*\d+\s*\))?/gi,'DOUBLE').replace(/\bREAL\b/gi,'FLOAT').replace(/\bVARBINARY\s*\(\s*(?:MAX|\d+)\s*\)/gi,'BINARY')
+     .replace(/\bIDENTITY\s*\(\s*\d+\s*,\s*\d+\s*\)/gi,()=>{W.push('IDENTITY diubah ke GENERATED ALWAYS AS IDENTITY (Delta).');return 'GENERATED ALWAYS AS IDENTITY'});
+  if(/\u0001\d+\u0001\s*\+|\+\s*\u0001\d+\u0001/.test(s))W.push('Terdeteksi penggabungan string dengan "+". Di Spark gunakan concat() atau ||.');
+  if(/(^|\s)#\w+/.test(s))W.push('Tabel temporer #temp tidak ada di Spark SQL; pakai CREATE TEMPORARY VIEW atau tabel Delta staging.');
+  if(/@\w+/.test(s))W.push('Variabel T-SQL (@x) tidak ada di Spark SQL; pakai parameter notebook, DECLARE VARIABLE (Spark 3.5+), atau spark.conf.');
+  if(/\bSELECT\b[\s\S]*?\bINTO\b\s+[\w`.]+\s+FROM\b/i.test(s))W.push('SELECT … INTO tidak didukung Spark; ubah menjadi CREATE TABLE … AS SELECT.');
+  return s;
+}
+function sparkToTsql(s,W){
+  s=s.replace(/`([^`\n]+)`/g,'[$1]');
+  if(/\bUSING\s+DELTA\b|\bPARTITIONED\s+BY\b|\bTBLPROPERTIES\b|\bLOCATION\s+\u0001/i.test(s)){W.push('Klausa khusus Delta (USING DELTA, PARTITIONED BY, TBLPROPERTIES, LOCATION) dihapus.');s=s.replace(/\s*USING\s+DELTA\b/gi,'').replace(/\s*PARTITIONED\s+BY\s*\([^)]*\)/gi,'').replace(/\s*TBLPROPERTIES\s*\([^)]*\)/gi,'').replace(/\s*LOCATION\s+\u0001\d+\u0001/gi,'')}
+  if(/CREATE\s+OR\s+REPLACE\s+TABLE/i.test(s))W.push('CREATE OR REPLACE TABLE tidak ada di T-SQL; pakai DROP TABLE IF EXISTS lalu CREATE TABLE (atau CTAS di Fabric Warehouse).');
+  s=limitToTop(s,W);
+  s=rw(s,'current_timestamp',()=>'GETDATE()');s=rw(s,'now',()=>'GETDATE()');
+  s=rw(s,'current_date',()=>'CAST(GETDATE() AS DATE)');s=s.replace(/\bcurrent_date\b(?!\s*\()/gi,'CAST(GETDATE() AS DATE)');
+  s=s.replace(/\bcurrent_timestamp\b(?!\s*\()/gi,'GETDATE()');
+  ['nvl','ifnull'].forEach(f=>s=rw(s,f,a=>`ISNULL(${a.join(', ')})`));
+  s=ren(s,'length','LEN');s=ren(s,'char_length','LEN');s=ren(s,'character_length','LEN');s=ren(s,'octet_length','DATALENGTH');
+  s=rw(s,'instr',a=>`CHARINDEX(${a[1]}, ${a[0]})`);s=rw(s,'locate',a=>`CHARINDEX(${a.join(', ')})`);
+  s=rw(s,'date_add',a=>`DATEADD(day, ${a[1]}, ${a[0]})`);s=rw(s,'date_sub',a=>`DATEADD(day, -(${a[1]}), ${a[0]})`);
+  s=rw(s,'add_months',a=>`DATEADD(month, ${a[1]}, ${a[0]})`);
+  s=rw(s,'datediff',a=>a.length===2?`DATEDIFF(day, ${a[1]}, ${a[0]})`:`DATEDIFF(${unit(a[0]).toLowerCase()}, ${a[1]}, ${a[2]})`);
+  ['timestampadd','dateadd'].forEach(f=>s=rw(s,f,a=>`DATEADD(${unit(a[0]).toLowerCase()}, ${a[1]}, ${a[2]})`));
+  s=rw(s,'timestampdiff',a=>{W.push('timestampdiff → DATEDIFF: T-SQL menghitung batas unit, hasil bisa selisih 1.');return `DATEDIFF(${unit(a[0]).toLowerCase()}, ${a[1]}, ${a[2]})`});
+  s=rw(s,'date_format',a=>{W.push('date_format() → FORMAT(): FORMAT lambat untuk data besar dan polanya .NET; untuk tanggal standar pertimbangkan CONVERT(varchar, x, 23).');return `FORMAT(${a[0]}, ${a[1]})`});
+  s=rw(s,'to_date',a=>{if(a.length>1)W.push('to_date dengan pola → TRY_CONVERT(date, …); cocokkan kode style CONVERT dengan pola aslinya ('+a[1]+').');return a.length>1?`TRY_CONVERT(DATE, ${a[0]})`:`CAST(${a[0]} AS DATE)`});
+  s=rw(s,'to_timestamp',a=>`CAST(${a[0]} AS DATETIME2)`);
+  s=ren(s,'last_day','EOMONTH');s=rw(s,'uuid',()=>'NEWID()');
+  s=ren(s,'if','IIF');
+  s=rw(s,'concat_ws',a=>{const m=a[1]&&a[1].match(/^collect_(?:list|set)\s*\(([\s\S]*)\)$/i);return m?`STRING_AGG(${m[1]}, ${a[0]})`:null});
+  if(/\bcollect_(list|set)\s*\(|\bexplode\s*\(|\barray\s*\(|\bstruct\s*\(/i.test(s))W.push('Fungsi array/struct (collect_list, explode, array, struct) tidak ada di T-SQL; perlu ditulis ulang (STRING_AGG, OPENJSON, CROSS APPLY).');
+  s=rw(s,'extract',a=>{const m=a[0].match(/^(\w+)\s+FROM\s+([\s\S]+)$/i);return m?`DATEPART(${unit(m[1]).toLowerCase()}, ${m[2]})`:null});
+  s=ren(s,'dayofmonth','DAY');s=rw(s,'dayofweek',a=>`DATEPART(weekday, ${a[0]})`);s=rw(s,'weekofyear',a=>`DATEPART(iso_week, ${a[0]})`);s=rw(s,'dayofyear',a=>`DATEPART(dayofyear, ${a[0]})`);
+  ['quarter','hour','minute','second'].forEach(f=>s=rw(s,f,a=>`DATEPART(${f}, ${a[0]})`));
+  s=ren(s,'substr','SUBSTRING');s=ren(s,'ucase','UPPER');s=ren(s,'lcase','LOWER');
+  s=s.replace(/\bTIMESTAMP_NTZ\b/gi,'DATETIME2').replace(/\bSTRING\b/gi,'NVARCHAR(4000)').replace(/\bBOOLEAN\b/gi,'BIT').replace(/\bTIMESTAMP\b/gi,'DATETIME2')
+     .replace(/\bFLOAT\b/gi,'REAL').replace(/\bDOUBLE\b/gi,'FLOAT').replace(/\bBINARY\b/gi,'VARBINARY(MAX)')
+     .replace(/GENERATED\s+(ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY(\s*\([^)]*\))?/gi,'IDENTITY(1,1)');
+  s=s.replace(/\btrue\b/gi,'1').replace(/\bfalse\b/gi,'0');
+  if(/\|\|/.test(s))W.push('Operator || untuk menggabung string belum didukung semua versi SQL Server; ganti dengan CONCAT() bila perlu.');
+  if(/\bILIKE\b/i.test(s)){s=s.replace(/\bILIKE\b/gi,'LIKE');W.push('ILIKE → LIKE: tidak peka huruf besar-kecil hanya bila collation-nya CI.')}
+  if(/\bQUALIFY\b/i.test(s))W.push('QUALIFY tidak ada di T-SQL; bungkus dengan subquery/CTE lalu filter di WHERE.');
+  return s;
+}
+function castOps(s){
+  let i,g=0;
+  while((i=s.indexOf('::'))>=0&&g++<500){
+    const right=s.slice(i+2).match(/^\s*([a-z_]\w*(?:\s+(?:precision|varying|without\s+time\s+zone|with\s+time\s+zone))?(?:\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\))?(?:\[\])?)/i);
+    if(!right)break;
+    let j=i-1;while(j>=0&&/\s/.test(s[j]))j--;let st;
+    if(s[j]===')'){let d=0;st=j;for(;st>=0;st--){if(s[st]===')')d++;else if(s[st]==='('){d--;if(d===0)break}}let k=st-1;while(k>=0&&/[\w.]/.test(s[k]))k--;st=k+1}
+    else{st=j;while(st>=0&&/[\w.\u0001]/.test(s[st]))st--;st++}
+    const left=s.slice(st,j+1);
+    s=s.slice(0,st)+'CAST('+left+' AS '+right[1].trim()+')'+s.slice(i+2+right[0].length);
+  }
+  return s;
+}
+function pgToSpark(s,W){
+  s=castOps(s);
+  s=s.replace(/"([^"\n]+)"/g,'`$1`');
+  s=rw(s,'now',()=>'current_timestamp()');
+  s=rw(s,'string_agg',a=>{if(/ORDER\s+BY/i.test(a[1]||''))W.push('string_agg … ORDER BY tidak dijamin urutannya di Spark.');return `concat_ws(${(a[1]||"','").replace(/\s+ORDER\s+BY[\s\S]*$/i,'')}, collect_list(${a[0]}))`});
+  s=ren(s,'array_agg','collect_list');s=ren(s,'strpos','instr');
+  s=rw(s,'position',a=>{const m=a[0].match(/^([\s\S]+?)\s+IN\s+([\s\S]+)$/i);return m?`instr(${m[2]}, ${m[1]})`:null});
+  s=rw(s,'to_char',a=>{W.push('to_char → date_format: pola Postgres (YYYY-MM-DD HH24:MI) berbeda dari Spark (yyyy-MM-dd HH:mm); sesuaikan polanya.');return `date_format(${a.join(', ')})`});
+  s=rw(s,'gen_random_uuid',()=>'uuid()');s=ren(s,'cardinality','size');
+  if(/\binterval\s+\u0001/i.test(s))W.push('Periksa ekspresi INTERVAL: Spark menerima INTERVAL \'1\' DAY atau INTERVAL 1 DAY.');
+  s=s.replace(/\bTIMESTAMP\s+WITH(?:OUT)?\s+TIME\s+ZONE\b/gi,'TIMESTAMP').replace(/\bTIMESTAMPTZ\b/gi,'TIMESTAMP')
+     .replace(/\bCHARACTER\s+VARYING(\s*\(\s*\d+\s*\))?/gi,'STRING').replace(/\b(?:VARCHAR|CHAR|BPCHAR)(\s*\(\s*\d+\s*\))?/gi,'STRING').replace(/\bTEXT\b/gi,'STRING')
+     .replace(/\bBIGSERIAL\b/gi,()=>{W.push('SERIAL → kolom identitas Delta: BIGINT GENERATED ALWAYS AS IDENTITY.');return 'BIGINT GENERATED ALWAYS AS IDENTITY'}).replace(/\bSERIAL\b/gi,'BIGINT GENERATED ALWAYS AS IDENTITY')
+     .replace(/\bNUMERIC\b/gi,'DECIMAL').replace(/\bDOUBLE\s+PRECISION\b/gi,'DOUBLE').replace(/\bREAL\b/gi,'FLOAT').replace(/\bBYTEA\b/gi,'BINARY').replace(/\bUUID\b(?!\s*\()/gi,'STRING').replace(/\bJSONB?\b/gi,'STRING');
+  if(/\bRETURNING\b/i.test(s))W.push('RETURNING tidak didukung Spark SQL.');
+  if(/\bON\s+CONFLICT\b/i.test(s))W.push('INSERT … ON CONFLICT → gunakan MERGE INTO di Delta.');
+  return s;
+}
+function sparkToPg(s,W){
+  s=s.replace(/`([^`\n]+)`/g,'"$1"');
+  if(/\bUSING\s+DELTA\b|\bPARTITIONED\s+BY\b|\bTBLPROPERTIES\b/i.test(s)){W.push('Klausa khusus Delta (USING DELTA, PARTITIONED BY, TBLPROPERTIES) dihapus.');s=s.replace(/\s*USING\s+DELTA\b/gi,'').replace(/\s*PARTITIONED\s+BY\s*\([^)]*\)/gi,'').replace(/\s*TBLPROPERTIES\s*\([^)]*\)/gi,'')}
+  s=rw(s,'current_timestamp',()=>'current_timestamp');s=rw(s,'current_date',()=>'current_date');
+  ['nvl','ifnull'].forEach(f=>s=ren(s,f,'coalesce'));
+  s=rw(s,'instr',a=>`strpos(${a[0]}, ${a[1]})`);s=rw(s,'locate',a=>`strpos(${a[1]}, ${a[0]})`);
+  s=rw(s,'date_add',a=>`(${a[0]} + (${a[1]}) * INTERVAL '1 day')`);s=rw(s,'date_sub',a=>`(${a[0]} - (${a[1]}) * INTERVAL '1 day')`);
+  s=rw(s,'add_months',a=>`(${a[0]} + (${a[1]}) * INTERVAL '1 month')`);
+  const pgDiff=(u,a,b)=>{u=unit(u);
+    if(u==='DAY')return `(CAST(${b} AS date) - CAST(${a} AS date))`;
+    const sec={HOUR:3600,MINUTE:60,SECOND:1,WEEK:604800}[u];
+    if(sec)return `FLOOR(EXTRACT(EPOCH FROM (${b} - ${a})) / ${sec})`;
+    if(u==='MONTH')return `(EXTRACT(YEAR FROM age(${b}, ${a})) * 12 + EXTRACT(MONTH FROM age(${b}, ${a})))`;
+    if(u==='YEAR')return `EXTRACT(YEAR FROM age(${b}, ${a}))`;
+    W.push('Unit '+u+' pada selisih tanggal perlu ditulis manual.');return `/* ${u} */ (${b} - ${a})`};
+  s=rw(s,'datediff',a=>a.length===2?`(CAST(${a[0]} AS date) - CAST(${a[1]} AS date))`:pgDiff(a[0],a[1],a[2]));
+  s=rw(s,'timestampdiff',a=>pgDiff(a[0],a[1],a[2]));
+  ['timestampadd','dateadd'].forEach(f=>s=rw(s,f,a=>`(${a[2]} + (${a[1]}) * INTERVAL '1 ${unit(a[0]).toLowerCase()}')`));
+  s=rw(s,'date_format',a=>{W.push('date_format → to_char: pola Spark (yyyy-MM-dd HH:mm) berbeda dari Postgres (YYYY-MM-DD HH24:MI); sesuaikan polanya.');return `to_char(${a.join(', ')})`});
+  s=rw(s,'to_date',a=>a.length>1?(W.push('to_date dengan pola: sesuaikan pola ke gaya Postgres.'),`to_date(${a.join(', ')})`):`CAST(${a[0]} AS DATE)`);
+  s=rw(s,'to_timestamp',a=>a.length>1?null:`CAST(${a[0]} AS TIMESTAMP)`);
+  s=rw(s,'if',a=>`CASE WHEN ${a[0]} THEN ${a[1]} ELSE ${a[2]} END`);
+  s=rw(s,'concat_ws',a=>{const m=a[1]&&a[1].match(/^collect_(?:list|set)\s*\(([\s\S]*)\)$/i);return m?`string_agg(${m[1]}, ${a[0]})`:null});
+  s=ren(s,'collect_list','array_agg');s=rw(s,'collect_set',a=>`array_agg(DISTINCT ${a[0]})`);
+  s=rw(s,'last_day',a=>`CAST(date_trunc('month', ${a[0]}) + INTERVAL '1 month - 1 day' AS date)`);
+  s=rw(s,'uuid',()=>'gen_random_uuid()');s=ren(s,'size','cardinality');
+  if(/\bexplode\s*\(/i.test(s)){s=ren(s,'explode','unnest');W.push('explode → unnest: periksa posisi di FROM/LATERAL.')}
+  s=rw(s,'dayofweek',a=>`(EXTRACT(DOW FROM ${a[0]}) + 1)`);s=rw(s,'weekofyear',a=>`EXTRACT(WEEK FROM ${a[0]})`);s=rw(s,'dayofmonth',a=>`EXTRACT(DAY FROM ${a[0]})`);s=rw(s,'dayofyear',a=>`EXTRACT(DOY FROM ${a[0]})`);
+  ['year','month','day','quarter','hour','minute','second'].forEach(f=>s=rw(s,f,a=>`EXTRACT(${f.toUpperCase()} FROM ${a[0]})`));
+  s=s.replace(/\bTIMESTAMP_NTZ\b/gi,'TIMESTAMP').replace(/\bSTRING\b/gi,'TEXT').replace(/\bFLOAT\b/gi,'REAL').replace(/\bDOUBLE\b/gi,'DOUBLE PRECISION').replace(/\bBINARY\b/gi,'BYTEA').replace(/\bTINYINT\b/gi,'SMALLINT');
+  if(/\bQUALIFY\b/i.test(s))W.push('QUALIFY tidak ada di Postgres; bungkus dengan subquery lalu filter di WHERE.');
+  return s;
+}
+function convertSQL(src,from,to){
+  const W=[];if(from===to)return {sql:src,W:['Dialek asal dan tujuan sama.']};
+  const p=protect(src);let s=p.out;
+  if(from==='tsql')s=tsqlToSpark(s,W);else if(from==='pg')s=pgToSpark(s,W);
+  if(to==='tsql')s=sparkToTsql(s,W);else if(to==='pg')s=sparkToPg(s,W);
+  return {sql:p.restore(s),W:[...new Set(W)]};
+}
+$('#xIn').value=`-- Pelanggan aktif dengan total belanja 90 hari terakhir
+SELECT TOP 100
+    c.[Customer ID],
+    ISNULL(c.[Full Name], N'(tanpa nama)') AS nama,
+    LEN(c.Email) AS panjang_email,
+    CHARINDEX('@', c.Email) AS posisi_at,
+    IIF(SUM(o.Amount) > 5000000, 'VIP', 'Reguler') AS segmen,
+    CONVERT(NVARCHAR(10), MAX(o.OrderDate), 120) AS order_terakhir,
+    DATEDIFF(day, MAX(o.OrderDate), GETDATE()) AS hari_sejak_order,
+    CAST(SUM(o.Amount) AS DECIMAL(18,2)) AS total
+FROM dbo.Customer c WITH (NOLOCK)
+JOIN dbo.Orders o ON o.CustomerID = c.[Customer ID]
+WHERE o.OrderDate >= DATEADD(day, -90, GETDATE())
+  AND c.IsActive = 1
+GROUP BY c.[Customer ID], c.[Full Name], c.Email
+ORDER BY total DESC;`;
+function xRun(){
+  const from=$('#xFrom').value,to=$('#xTo').value;
+  try{
+    let {sql,W}=convertSQL($('#xIn').value,from,to);
+    if($('#xFmt').checked){try{sql=fmtSQL(sql,{indent:4,kcase:'upper'})}catch(e){W.push('Hasil tidak bisa dirapikan otomatis: '+e.message)}}
+    $('#xOut').value=sql;$('#xW').innerHTML=W.map(w=>`<li>${esc(w)}</li>`).join('');
+  }catch(e){$('#xOut').value='';$('#xW').innerHTML=`<li>${esc(e.message)}</li>`}
+}
+$('#xGo').onclick=xRun;$('#xSwap').onclick=()=>{const a=$('#xFrom').value;$('#xFrom').value=$('#xTo').value;$('#xTo').value=a;if($('#xOut').value){$('#xIn').value=$('#xOut').value;}xRun()};
+$('#xFrom').onchange=xRun;$('#xTo').onchange=xRun;
+
+/* =====================================================
+   DATE DIMENSION
+   ===================================================== */
+const ENM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const END=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+$('#ddF').innerHTML=IDM.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+const COLS=['date_key','full_date','year','quarter','quarter_name','month','month_name','month_short','year_month','day_of_month','day_of_week','day_name','day_short','day_of_year','iso_week','is_weekend','is_month_end','fiscal_year','fiscal_quarter','fiscal_month'];
+function isoWeek(d){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)}
+function ddRows(s,e,fsm,lang,ws){
+  const M=lang==='id'?IDM:ENM,D=lang==='id'?IDD:END,rows=[];
+  for(let t=s;t<=e;t+=864e5){
+    const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth()+1,dd=d.getUTCDate(),wd=d.getUTCDay();
+    const fm=((m-fsm+12)%12)+1,fy=fsm===1?y:(m>=fsm?y+1:y);
+    const doy=Math.round((t-Date.UTC(y,0,1))/864e5)+1;
+    rows.push([y*10000+m*100+dd,`${y}-${pad(m)}-${pad(dd)}`,y,Math.ceil(m/3),'Q'+Math.ceil(m/3),m,M[m-1],M[m-1].slice(0,3),`${y}-${pad(m)}`,dd,ws===1?(wd||7):wd+1,D[wd],D[wd].slice(0,3),doy,isoWeek(d),wd===0||wd===6,dd===new Date(Date.UTC(y,m,0)).getUTCDate(),fy,Math.ceil(fm/3),fm]);
+  }
+  return rows;
+}
+function caseExpr(expr,arr,base,short){return `CASE ${expr} `+arr.map((n,i)=>`WHEN ${i+base} THEN '${short?n.slice(0,3):n}'`).join(' ')+' END'}
+function ddSQL(o,sISO,eISO,fsm,lang,ws,tbl){
+  const M=lang==='id'?IDM:ENM,D=lang==='id'?IDD:END;
+  const Dm=[...D.slice(1),D[0]]; // Senin..Minggu untuk indeks Senin=1
+  const off=13-fsm;
+  if(o==='spark'){
+    const f='full_date';
+    return `CREATE OR REPLACE TABLE ${tbl} AS
+WITH d AS (
+    SELECT explode(sequence(DATE'${sISO}', DATE'${eISO}', INTERVAL 1 DAY)) AS full_date
+)
+SELECT
+    CAST(date_format(${f}, 'yyyyMMdd') AS INT)              AS date_key,
+    ${f},
+    year(${f})                                             AS year,
+    quarter(${f})                                          AS quarter,
+    concat('Q', quarter(${f}))                             AS quarter_name,
+    month(${f})                                            AS month,
+    ${caseExpr(`month(${f})`,M,1)} AS month_name,
+    ${caseExpr(`month(${f})`,M,1,true)} AS month_short,
+    date_format(${f}, 'yyyy-MM')                           AS year_month,
+    dayofmonth(${f})                                       AS day_of_month,
+    ${ws===1?`weekday(${f}) + 1`:`dayofweek(${f})`}                     AS day_of_week,
+    ${caseExpr(`weekday(${f})`,Dm,0)} AS day_name,
+    ${caseExpr(`weekday(${f})`,Dm,0,true)} AS day_short,
+    dayofyear(${f})                                        AS day_of_year,
+    weekofyear(${f})                                       AS iso_week,
+    weekday(${f}) >= 5                                     AS is_weekend,
+    ${f} = last_day(${f})                                  AS is_month_end,
+    ${fsm===1?`year(${f})`:`year(add_months(${f}, ${off}))`}                  AS fiscal_year,
+    ((month(${f}) - ${fsm} + 12) % 12) div 3 + 1           AS fiscal_quarter,
+    (month(${f}) - ${fsm} + 12) % 12 + 1                   AS fiscal_month
+FROM d;`;
+  }
+  if(o==='tsql'){
+    const f='full_date';
+    return `-- Tidak memakai CTE rekursif, sehingga juga jalan di Fabric Warehouse
+WITH digits AS (
+    SELECT v FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) AS x(v)
+), n AS (
+    SELECT a.v + b.v * 10 + c.v * 100 + d.v * 1000 + e.v * 10000 AS i
+    FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d CROSS JOIN digits e
+), d0 AS (
+    SELECT DATEADD(day, i, CAST('${sISO}' AS date)) AS full_date
+    FROM n
+    WHERE i <= DATEDIFF(day, CAST('${sISO}' AS date), CAST('${eISO}' AS date))
+), d AS (
+    SELECT full_date,
+           DATEDIFF(day, CAST('19000101' AS date), full_date) % 7 + 1 AS dow_mon  -- Senin = 1
+    FROM d0
+)
+SELECT
+    YEAR(${f}) * 10000 + MONTH(${f}) * 100 + DAY(${f})      AS date_key,
+    ${f},
+    YEAR(${f})                                             AS [year],
+    DATEPART(quarter, ${f})                                AS [quarter],
+    'Q' + CAST(DATEPART(quarter, ${f}) AS varchar(1))      AS quarter_name,
+    MONTH(${f})                                            AS [month],
+    ${caseExpr(`MONTH(${f})`,M,1)} AS month_name,
+    ${caseExpr(`MONTH(${f})`,M,1,true)} AS month_short,
+    CAST(YEAR(${f}) AS char(4)) + '-' + RIGHT('0' + CAST(MONTH(${f}) AS varchar(2)), 2) AS year_month,
+    DAY(${f})                                              AS day_of_month,
+    ${ws===1?'dow_mon':'dow_mon % 7 + 1'}                                          AS day_of_week,
+    ${caseExpr('dow_mon',Dm,1)} AS day_name,
+    ${caseExpr('dow_mon',Dm,1,true)} AS day_short,
+    DATEPART(dayofyear, ${f})                              AS day_of_year,
+    DATEPART(iso_week, ${f})                               AS iso_week,
+    CAST(CASE WHEN dow_mon >= 6 THEN 1 ELSE 0 END AS bit)  AS is_weekend,
+    CAST(CASE WHEN ${f} = EOMONTH(${f}) THEN 1 ELSE 0 END AS bit) AS is_month_end,
+    ${fsm===1?`YEAR(${f})`:`YEAR(DATEADD(month, ${off}, ${f}))`}                AS fiscal_year,
+    ((MONTH(${f}) - ${fsm} + 12) % 12) / 3 + 1             AS fiscal_quarter,
+    (MONTH(${f}) - ${fsm} + 12) % 12 + 1                   AS fiscal_month
+INTO ${tbl.includes('.')?tbl:'dbo.'+tbl}
+FROM d;`;
+  }
+  const f='full_date';
+  return `CREATE TABLE ${tbl} AS
+WITH d AS (
+    SELECT g::date AS full_date
+    FROM generate_series(DATE '${sISO}', DATE '${eISO}', INTERVAL '1 day') AS g
+)
+SELECT
+    to_char(${f}, 'YYYYMMDD')::int                           AS date_key,
+    ${f},
+    EXTRACT(YEAR FROM ${f})::int                             AS year,
+    EXTRACT(QUARTER FROM ${f})::int                          AS quarter,
+    'Q' || EXTRACT(QUARTER FROM ${f})::int                   AS quarter_name,
+    EXTRACT(MONTH FROM ${f})::int                            AS month,
+    ${caseExpr(`EXTRACT(MONTH FROM ${f})::int`,M,1)} AS month_name,
+    ${caseExpr(`EXTRACT(MONTH FROM ${f})::int`,M,1,true)} AS month_short,
+    to_char(${f}, 'YYYY-MM')                                 AS year_month,
+    EXTRACT(DAY FROM ${f})::int                              AS day_of_month,
+    ${ws===1?`EXTRACT(ISODOW FROM ${f})::int`:`EXTRACT(DOW FROM ${f})::int + 1`}                AS day_of_week,
+    ${caseExpr(`EXTRACT(ISODOW FROM ${f})::int`,Dm,1)} AS day_name,
+    ${caseExpr(`EXTRACT(ISODOW FROM ${f})::int`,Dm,1,true)} AS day_short,
+    EXTRACT(DOY FROM ${f})::int                              AS day_of_year,
+    EXTRACT(WEEK FROM ${f})::int                             AS iso_week,
+    EXTRACT(ISODOW FROM ${f}) >= 6                           AS is_weekend,
+    EXTRACT(MONTH FROM ${f} + 1) <> EXTRACT(MONTH FROM ${f}) AS is_month_end,
+    ${fsm===1?`EXTRACT(YEAR FROM ${f})::int`:`EXTRACT(YEAR FROM ${f} + INTERVAL '${off} months')::int`}  AS fiscal_year,
+    ((EXTRACT(MONTH FROM ${f})::int - ${fsm} + 12) % 12) / 3 + 1 AS fiscal_quarter,
+    (EXTRACT(MONTH FROM ${f})::int - ${fsm} + 12) % 12 + 1   AS fiscal_month
+FROM d;`;
+}
+const sqlVal=(v,o)=>typeof v==='boolean'?(o==='ins_pg'?(v?'TRUE':'FALSE'):(v?1:0)):typeof v==='number'?v:"'"+String(v).replace(/'/g,"''")+"'";
+function ddRun(){
+  const sv=$('#ddS').value,ev=$('#ddE').value;const s=Date.parse(sv+'T00:00:00Z'),e=Date.parse(ev+'T00:00:00Z');
+  if(isNaN(s)||isNaN(e)||e<s){$('#ddOut').value='Tanggal mulai harus lebih awal dari tanggal akhir.';return}
+  const days=Math.round((e-s)/864e5)+1;if(days>36600){$('#ddOut').value='Rentang maksimal 100 tahun.';return}
+  const fsm=+$('#ddF').value,lang=$('#ddL').value,ws=+$('#ddW').value,o=$('#ddO').value,tbl=$('#ddT').value.trim()||'dim_date';
+  const rows=ddRows(s,e,fsm,lang,ws);
+  $('#ddK').innerHTML=`<div><span>Jumlah baris</span><b>${days.toLocaleString('id-ID')}</b></div><div><span>Tahun</span><b>${rows[0][2]}–${rows[rows.length-1][2]}</b></div><div><span>Kolom</span><b>${COLS.length}</b></div><div><span>Tahun fiskal mulai</span><b>${IDM[fsm-1]}</b></div>`;
+  $('#ddP').innerHTML='<thead><tr>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(0,6).map(r=>'<tr>'+r.map(v=>`<td${typeof v==='number'?' class="n"':''}>${esc(v)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  let out;
+  if(o==='spark'||o==='tsql'||o==='pgsql')out=ddSQL(o==='pgsql'?'pg':o,sv,ev,fsm,lang,ws,tbl);
+  else if(o==='csv')out=COLS.join(',')+'\n'+rows.map(r=>r.join(',')).join('\n');
+  else{
+    const b=1000,parts=[],q=o==='ins_pg'?(c=>c):(c=>'['+c+']');
+    const ddl=o==='ins_pg'
+      ?`CREATE TABLE IF NOT EXISTS ${tbl} (date_key INTEGER PRIMARY KEY, full_date DATE NOT NULL, year SMALLINT, quarter SMALLINT, quarter_name VARCHAR(2), month SMALLINT, month_name VARCHAR(12), month_short VARCHAR(3), year_month VARCHAR(7), day_of_month SMALLINT, day_of_week SMALLINT, day_name VARCHAR(10), day_short VARCHAR(3), day_of_year SMALLINT, iso_week SMALLINT, is_weekend BOOLEAN, is_month_end BOOLEAN, fiscal_year SMALLINT, fiscal_quarter SMALLINT, fiscal_month SMALLINT);`
+      :`CREATE TABLE ${tbl.includes('.')?tbl:'dbo.'+tbl} ([date_key] INT NOT NULL, [full_date] DATE NOT NULL, [year] SMALLINT, [quarter] TINYINT, [quarter_name] VARCHAR(2), [month] TINYINT, [month_name] VARCHAR(12), [month_short] VARCHAR(3), [year_month] VARCHAR(7), [day_of_month] TINYINT, [day_of_week] TINYINT, [day_name] VARCHAR(10), [day_short] VARCHAR(3), [day_of_year] SMALLINT, [iso_week] TINYINT, [is_weekend] BIT, [is_month_end] BIT, [fiscal_year] SMALLINT, [fiscal_quarter] TINYINT, [fiscal_month] TINYINT);`;
+    const tn=o==='ins_pg'?tbl:(tbl.includes('.')?tbl:'dbo.'+tbl);
+    for(let i=0;i<rows.length;i+=b)parts.push(`INSERT INTO ${tn} (${COLS.map(q).join(', ')}) VALUES\n`+rows.slice(i,i+b).map(r=>'('+r.map(v=>sqlVal(v,o)).join(', ')+')').join(',\n')+';');
+    out=ddl+'\n\n'+parts.join('\n\n');
+  }
+  $('#ddOut').value=out;
+}
+$('#ddGo').onclick=ddRun;['ddS','ddE','ddF','ddL','ddW','ddO'].forEach(id=>$('#'+id).addEventListener('change',ddRun));$('#ddT').addEventListener('input',ddRun);
+
+/* =====================================================
+   DUMMY DATA
+   ===================================================== */
+const DTY={id:'ID urut',uuid:'UUID',nama:'Nama orang',email:'Email',telp:'No. telepon',kota:'Kota',int:'Bilangan bulat',dec:'Desimal',date:'Tanggal',ts:'Timestamp',cat:'Kategori',bool:'Boolean',pat:'Pola teks'};
+const DEF={id:'1',uuid:'',nama:'',email:'',telp:'',kota:'',int:'1-100',dec:'0-1000000',date:'2025-01-01..2026-12-31',ts:'2026-01-01..2026-12-31',cat:'a,b,c',bool:'50',pat:'INV-#####'};
+let yCols=[['order_id','pat','SO-######',0],['customer_name','nama','',0],['email','email','',5],['city','kota','',0],['order_date','date','2025-01-01..2026-11-30',0],['amount','dec','25000-15000000',0],['qty','int','1-20',0],['status','cat','paid,pending,shipped,cancelled',0],['is_member','bool','35',0]];
+const FN=['Budi','Siti','Andi','Dewi','Rizky','Putri','Agus','Ayu','Fajar','Rina','Hendra','Wulan','Yoga','Intan','Dimas','Nadia','Bayu','Lestari','Eko','Maya','Ilham','Citra','Reza','Anisa','Teguh','Sari','Arif','Fitri','Gilang','Ratna','Hadi','Dian','Joko','Kartika','Bagus','Laras','Wahyu','Nur','Rudi','Yuni'];
+const LN=['Santoso','Wijaya','Pratama','Saputra','Hidayat','Kusuma','Nugroho','Siregar','Lubis','Rahman','Setiawan','Halim','Gunawan','Purnomo','Hakim','Situmorang','Wibowo','Utami','Syahputra','Harahap','Sembiring','Tanjung','Permana','Ramadhan','Fauzi','Sinaga','Susanto','Anggraini','Kurniawan','Simanjuntak'];
+const KOTA=['Jakarta','Surabaya','Bandung','Medan','Semarang','Makassar','Palembang','Tangerang','Depok','Bekasi','Bogor','Yogyakarta','Malang','Denpasar','Balikpapan','Pekanbaru','Padang','Manado','Pontianak','Banjarmasin','Batam','Solo','Samarinda','Jambi','Kupang'];
+const DOM=['gmail.com','yahoo.co.id','outlook.com','mail.com','perusahaan.co.id'];
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function yRender(){
+  $('#yCols').innerHTML='<thead><tr><th>Nama kolom</th><th>Jenis</th><th>Parameter</th><th class="n">% kosong</th><th></th></tr></thead><tbody>'+yCols.map((c,i)=>`<tr>
+  <td><input class="mono" data-i="${i}" data-k="0" value="${esc(c[0])}" style="width:140px" aria-label="Nama kolom"></td>
+  <td><select data-i="${i}" data-k="1" aria-label="Jenis">${Object.entries(DTY).map(([k,v])=>`<option value="${k}"${k===c[1]?' selected':''}>${v}</option>`).join('')}</select></td>
+  <td><input data-i="${i}" data-k="2" value="${esc(c[2])}" style="width:200px" aria-label="Parameter"${['uuid','nama','email','telp','kota'].includes(c[1])?' disabled placeholder="otomatis"':''}></td>
+  <td class="n"><input type="number" data-i="${i}" data-k="3" value="${c[3]}" min="0" max="100" style="width:70px" aria-label="Persen kosong"></td>
+  <td><button class="sm" data-del="${i}" aria-label="Hapus kolom">Hapus</button></td></tr>`).join('')+'</tbody>';
+}
+$('#yCols').addEventListener('change',e=>{const i=+e.target.dataset.i,k=+e.target.dataset.k;if(isNaN(i))return;yCols[i][k]=k===3?+e.target.value:e.target.value;if(k===1){yCols[i][2]=DEF[e.target.value];yRender()}});
+$('#yCols').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){yCols.splice(+b.dataset.del,1);yRender()}});
+$('#yAdd').onclick=()=>{yCols.push(['kolom_'+(yCols.length+1),'int','1-100',0]);yRender()};
+function yGen(){
+  const n=Math.min(100000,Math.max(1,+$('#yN').value||1)),R=rng(+$('#ySeed').value||1);
+  const pick=a=>a[Math.floor(R()*a.length)];
+  const range=(p,def)=>{const m=String(p).match(/^\s*(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*$/);return m?[+m[1],+m[2]]:def};
+  const drange=p=>{const [a,b]=String(p).split('..');const x=Date.parse((a||'2025-01-01').trim()),y=Date.parse((b||'2026-12-31').trim());return [isNaN(x)?Date.UTC(2025,0,1):x,isNaN(y)?Date.UTC(2026,11,31):y]};
+  const rows=[];
+  for(let r=0;r<n;r++){
+    const row=[];let person=null;
+    for(const [name,ty,p,np] of yCols){
+      if(ty!=='id'&&np>0&&R()*100<np){row.push(null);continue}
+      let v;
+      switch(ty){
+        case 'id':v=(+p||1)+r;break;
+        case 'uuid':v='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const h=Math.floor(R()*16);return(c==='x'?h:(h&3|8)).toString(16)});break;
+        case 'nama':person=[pick(FN),pick(LN)];v=person.join(' ');break;
+        case 'email':{const ps=person||[pick(FN),pick(LN)];v=(ps[0]+'.'+ps[1]).toLowerCase()+(R()<.4?Math.floor(R()*99):'')+'@'+pick(DOM);break}
+        case 'telp':v='+628'+[1,2,5,7,8,9][Math.floor(R()*6)]+String(Math.floor(R()*1e9)).padStart(9,'0');break;
+        case 'kota':v=pick(KOTA);break;
+        case 'int':{const [a,b]=range(p,[1,100]);v=Math.floor(a+R()*(b-a+1));break}
+        case 'dec':{const [a,b]=range(p,[0,1000]);v=Math.round((a+R()*(b-a))*100)/100;break}
+        case 'date':{const [a,b]=drange(p);const t=a+Math.floor(R()*((b-a)/864e5+1))*864e5;v=new Date(t).toISOString().slice(0,10);break}
+        case 'ts':{const [a,b]=drange(p);v=new Date(a+Math.floor(R()*(b-a+864e5-1000)/1000)*1000).toISOString().replace('T',' ').slice(0,19);break}
+        case 'cat':{const l=String(p).split(',').map(x=>x.trim()).filter(Boolean);v=l.length?pick(l):null;break}
+        case 'bool':v=R()*100<(+p||0);break;
+        case 'pat':v=String(p).replace(/[#A]/g,c=>c==='#'?Math.floor(R()*10):String.fromCharCode(65+Math.floor(R()*26)));if(/#/.test(p)&&/^\D*#+\D*$/.test(p)&&/^[^#]*#{4,}[^#]*$/.test(p)){const k=(p.match(/#+/)[0]).length;v=p.replace(/#+/,String(r+1).padStart(k,'0'))}break;
+      }
+      row.push(v);
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function yRun(){
+  if(!yCols.length){$('#yOut').value='Tambahkan minimal satu kolom.';return}
+  const rows=yGen(),fmt=$('#yFmt').value,names=yCols.map(c=>c[0]);
+  const csvV=v=>v==null?'':/[",\n;]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  let out;
+  if(fmt==='csv')out=names.map(csvV).join(',')+'\n'+rows.map(r=>r.map(csvV).join(',')).join('\n');
+  else if(fmt==='json'||fmt==='jsonl'){const objs=rows.map(r=>Object.fromEntries(r.map((v,i)=>[names[i],v])));out=fmt==='json'?JSON.stringify(objs,null,2):objs.map(o=>JSON.stringify(o)).join('\n')}
+  else{const t=$('#yT').value.trim()||'dummy';const sv=v=>v==null?'NULL':typeof v==='boolean'?(v?1:0):typeof v==='number'?v:"'"+String(v).replace(/'/g,"''")+"'";const parts=[];for(let i=0;i<rows.length;i+=1000)parts.push(`INSERT INTO ${t} (${names.join(', ')}) VALUES\n`+rows.slice(i,i+1000).map(r=>'('+r.map(sv).join(', ')+')').join(',\n')+';');out=parts.join('\n\n')}
+  $('#yOut').value=out;
+  $('#yInfo').textContent=`${rows.length.toLocaleString('id-ID')} baris · ${(out.length/1024).toFixed(out.length>1e6?0:1).replace('.',',')} KB`;
+  $('#yPrev').innerHTML='<thead><tr>'+names.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(0,5).map(r=>'<tr>'+r.map(v=>`<td${typeof v==='number'?' class="n"':''}>${v==null?'<span class="note">null</span>':esc(v)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+$('#yGo').onclick=yRun;
+
+/* =====================================================
+   FABRIC CALCULATOR
+   ===================================================== */
+const SKUS=[2,4,8,16,32,64,128,256,512,1024,2048];
+$('#kSku').innerHTML=SKUS.map(c=>`<option value="${c}"${c===64?' selected':''}>F${c} · ${c} CU</option>`).join('');
+const usd=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:v<100?2:0,maximumFractionDigits:v<100?2:0});
+const idr=v=>'Rp '+Math.round(v).toLocaleString('id-ID');
+function kCalc(){
+  const cu=+$('#kSku').value,mode=$('#kMode').value,h=Math.min(24,Math.max(0,+$('#kH').value||0)),d=Math.min(31,Math.max(0,+$('#kD').value||0));
+  const P=+$('#kP').value||0,disc=(+$('#kR').value||0)/100,G=+$('#kG').value||0,GP=+$('#kGP').value||0,X=+$('#kX').value||0;
+  const hrs=Math.min(730,h*d);
+  const payg=c=>c*P*hrs,res=c=>c*P*(1-disc)*730;
+  const comp=mode==='payg'?payg(cu):res(cu),stor=G*GP,tot=comp+stor;
+  $('#kBig').textContent=usd(tot);
+  $('#kIdr').textContent=X?idr(tot*X)+' / bulan':'';
+  $('#kKpi').innerHTML=`<div><span>Compute</span><b>${usd(comp)}</b></div><div><span>OneLake</span><b>${usd(stor)}</b></div><div><span>Per tahun</span><b>${usd(tot*12)}</b></div><div><span>Jam ditagih</span><b>${mode==='payg'?Math.round(hrs):730} j</b></div><div><span>Spark vCore</span><b>${cu*2}</b></div>`;
+  const be=730*(1-disc);
+  $('#kBe').textContent=`Reservasi lebih hemat bila kapasitas menyala lebih dari ${Math.round(be)} jam per bulan (±${(be/30.4).toFixed(1).replace('.',',')} jam/hari). Jadwal Anda: ${Math.round(hrs)} jam → ${hrs>be?'reservasi lebih murah':'pay-as-you-go dengan pause lebih murah'}.`+(cu>=64?' Mulai F64, penonton laporan Power BI tidak perlu lisensi Pro.':' Di bawah F64, setiap penonton laporan Power BI tetap butuh lisensi Pro/PPU.');
+  $('#kTab').innerHTML='<thead><tr><th>SKU</th><th class="n">CU</th><th class="n">Spark vCore</th><th class="n">PAYG, jadwal Anda</th><th class="n">PAYG 24/7</th><th class="n">Reservasi</th><th class="n">Reservasi (IDR)</th></tr></thead><tbody>'+
+    SKUS.map(c=>`<tr class="click${c===cu?' sel':''}" data-c="${c}"><td>F${c}</td><td class="n">${c}</td><td class="n">${c*2}</td><td class="n">${usd(payg(c))}</td><td class="n">${usd(c*P*730)}</td><td class="n">${usd(res(c))}</td><td class="n">${X?idr(res(c)*X):'isi kurs'}</td></tr>`).join('')+'</tbody>';
+}
+$('#kTab').addEventListener('click',e=>{const r=e.target.closest('tr[data-c]');if(r){$('#kSku').value=r.dataset.c;kCalc();jCalc()}});
+['kSku','kMode','kH','kD','kP','kR','kG','kGP','kX'].forEach(id=>$('#'+id).addEventListener('input',()=>{kCalc();jCalc()}));
+
+let jobs=[['Notebook transform harian (Spark)','spark',8,25,1],['Pipeline copy dari SQL Server','cu',4,15,4],['Refresh semantic model','cu',6,10,8],['Notebook incremental tiap jam','spark',4,6,24]];
+function jRender(){
+  $('#jTab').innerHTML='<thead><tr><th>Pekerjaan</th><th>Satuan</th><th class="n">Nilai</th><th class="n">Durasi (menit)</th><th class="n">Kali / hari</th><th class="n">CU-detik / hari</th><th></th></tr></thead><tbody>'+jobs.map((j,i)=>`<tr>
+   <td><input data-i="${i}" data-k="0" value="${esc(j[0])}" style="width:240px" aria-label="Nama pekerjaan"></td>
+   <td><select data-i="${i}" data-k="1" aria-label="Satuan"><option value="spark"${j[1]==='spark'?' selected':''}>vCore Spark</option><option value="cu"${j[1]==='cu'?' selected':''}>CU rata-rata</option></select></td>
+   <td class="n"><input type="number" data-i="${i}" data-k="2" value="${j[2]}" min="0" step="0.5" style="width:80px" aria-label="Nilai"></td>
+   <td class="n"><input type="number" data-i="${i}" data-k="3" value="${j[3]}" min="0" style="width:80px" aria-label="Durasi"></td>
+   <td class="n"><input type="number" data-i="${i}" data-k="4" value="${j[4]}" min="0" style="width:70px" aria-label="Frekuensi"></td>
+   <td class="n" id="jcs${i}"></td><td><button class="sm" data-del="${i}">Hapus</button></td></tr>`).join('')+'</tbody>';
+  jCalc();
+}
+const jCUs=j=>(j[1]==='spark'?j[2]/2:j[2])*j[3]*60*j[4];
+function jCalc(){
+  let total=0;jobs.forEach((j,i)=>{const v=jCUs(j);total+=v;const c=$('#jcs'+i);if(c)c.textContent=Math.round(v).toLocaleString('id-ID')});
+  const direct=$('#jDirect').value.trim();if(direct!=='')total=+direct||0;
+  const tgt=Math.max(.1,Math.min(1,(+$('#jT').value||70)/100));
+  const avg=total/86400,rec=SKUS.find(c=>avg<=c*tgt);
+  $('#jRec').textContent=rec?'F'+rec:'> F2048';
+  $('#jNote').textContent=`${Math.round(total).toLocaleString('id-ID')} CU-detik per hari = rata-rata ${avg.toFixed(2).replace('.',',')} CU sepanjang hari.`+(rec?` F${rec} akan terpakai sekitar ${Math.round(avg/rec*100)}%. Sisakan ruang untuk query interaktif dan laporan, yang diratakan hanya dalam 5 menit.`:'');
+  $('#jUtil').innerHTML='<thead><tr><th>SKU</th><th>Utilisasi rata-rata</th><th class="n">%</th></tr></thead><tbody>'+SKUS.slice(0,8).map(c=>{const u=avg/c*100;return `<tr${c===rec?' class="sel"':''}><td>F${c}</td><td><div class="meter"><i class="${u>tgt*100?'hot':''}" style="width:${Math.min(100,u).toFixed(1)}%"></i></div></td><td class="n">${u>999?'>999':Math.round(u)}%</td></tr>`}).join('')+'</tbody>';
+}
+$('#jTab').addEventListener('input',e=>{const i=+e.target.dataset.i,k=+e.target.dataset.k;if(isNaN(i))return;jobs[i][k]=k>=2?+e.target.value:e.target.value;jCalc()});
+$('#jTab').addEventListener('change',e=>{if(+e.target.dataset.k===1)jCalc()});
+$('#jTab').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){jobs.splice(+b.dataset.del,1);jRender()}});
+$('#jAdd').onclick=()=>{jobs.push(['Pekerjaan baru','cu',2,10,1]);jRender()};
+['jDirect','jT'].forEach(id=>$('#'+id).addEventListener('input',jCalc));
+
+/* =====================================================
+   QUERY EXPLAINER
+   ===================================================== */
+const AGG=new Set('SUM COUNT AVG MIN MAX STRING_AGG COLLECT_LIST COLLECT_SET ARRAY_AGG LISTAGG STDDEV STDEV STDEVP VARIANCE VAR COUNT_BIG APPROX_COUNT_DISTINCT GROUP_CONCAT MEDIAN PERCENTILE_CONT PERCENTILE_DISC ANY_VALUE BOOL_AND BOOL_OR EVERY'.split(' '));
+const isK=(x,...u)=>!!x&&x.k==='w'&&u.includes(x.up);
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const code=s=>`<code>${esc(trunc(String(s),160))}</code>`;
+const ulist=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const unq=s=>String(s).replace(/^[\["`]|[\]"`]$/g,'');
+function closeP(ts,i){let d=0;for(let j=i;j<ts.length;j++){if(ts[j].k==='(')d++;else if(ts[j].k===')'){d--;if(d===0)return j}}return ts.length-1}
+function splitTop(ts,pred){const out=[{sep:null,ts:[]}];let d=0;for(const x of ts){if(x.k===')')d--;if(d===0&&x.k!=='('&&x.k!==')'&&pred(x)){out.push({sep:x,ts:[]});continue}if(x.k==='(')d++;out[out.length-1].ts.push(x)}return out}
+function topIndex(ts,pred){let d=0;for(let i=0;i<ts.length;i++){const x=ts[i];if(x.k===')')d--;if(d===0&&pred(x))return i;if(x.k==='(')d++}return -1}
+function lastTop(ts,pred){let d=0,r=-1;for(let i=0;i<ts.length;i++){const x=ts[i];if(x.k===')')d--;if(d===0&&pred(x))r=i;if(x.k==='(')d++}return r}
+function tt(ts){let o='',p=null,pp=null;for(const x of ts){if(x.k==='cl'||x.k==='cb')continue;const un=p&&p.k==='op'&&(p.v==='-'||p.v==='+')&&(!pp||pp.k==='('||pp.k===','||pp.k==='op'||(pp.k==='w'&&KW.has(pp.up)));const glue=un||!p||x.k===','||x.k===')'||x.k==='.'||p.k==='('||p.k==='.'||(x.k==='('&&(p.k==='w'||p.k==='id')&&!NOFN.has(p.up||''))||(x.k==='op'&&x.v==='::')||(p.k==='op'&&p.v==='::');o+=(glue?'':' ')+x.v;pp=p;p=x}return o}
+function collapse(ts){const o=[];for(let i=0;i<ts.length;i++){if(ts[i].k==='('&&isK(ts[i+1],'SELECT','WITH')){o.push({k:'w',v:'(subquery)',up:'(SUBQUERY)'});i=closeP(ts,i);continue}o.push(ts[i])}return o}
+const shortName=n=>unq(String(n).split('.').pop());
+let G,QN,story,pits,joinCount;
+function newNode(kind,title,steps){const id='n'+(++QN);G.nodes.set(id,{id,kind,title,steps,ord:QN});return id}
+function edge(a,b){if(a&&b&&a!==b&&!G.edges.some(e=>e.a===a&&e.b===b))G.edges.push({a,b})}
+function srcId(name,scope){
+  const k=name.toLowerCase().replace(/[\[\]"`]/g,'');const sh=k.split('.').pop();
+  if(scope[k])return scope[k];if(!k.includes('.')&&scope[sh])return scope[sh];
+  if(G.targets[k])return G.targets[k];
+  const id='t:'+k;if(!G.nodes.has(id))G.nodes.set(id,{id,kind:'table',title:name.replace(/[\[\]"`]/g,''),steps:[],ord:++QN});return id;
+}
+function qExpr(ts,scope,kind,title){
+  while(ts.length&&ts[0].k==='('&&closeP(ts,0)===ts.length-1)ts=ts.slice(1,-1);
+  if(isK(ts[0],'WITH')){
+    let i=1;if(isK(ts[i],'RECURSIVE'))i++;const sc={...scope};
+    while(i<ts.length){
+      const nm=ts[i];if(!nm)break;let j=i+1;
+      if(ts[j]&&ts[j].k==='(')j=closeP(ts,j)+1;
+      if(!isK(ts[j],'AS'))break;j++;
+      if(isK(ts[j],'NOT'))j++;if(isK(ts[j],'MATERIALIZED'))j++;
+      if(!ts[j]||ts[j].k!=='(')break;
+      const e=closeP(ts,j),name=unq(nm.v);
+      sc[name.toLowerCase()]=qExpr(ts.slice(j+1,e),sc,'cte',name);
+      i=e+1;if(ts[i]&&ts[i].k===','){i++;continue}break;
+    }
+    return qExpr(ts.slice(i),sc,kind,title);
+  }
+  const parts=splitTop(ts,x=>isK(x,'UNION','UNION ALL','EXCEPT','INTERSECT','MINUS'));
+  if(parts.length>1){
+    const ids=parts.map((p,k)=>qSelect(p.ts,scope,'sub',`${title} · bagian ${k+1}`));
+    const ops=[...new Set(parts.slice(1).map(p=>p.sep.up))];
+    const id=newNode(kind,title,ops.map(o=>`${o} · ${parts.length} bagian`));G.nodes.get(id).union=true;
+    ids.forEach(c=>edge(c,id));
+    const expl={'UNION ALL':'semua baris dari tiap bagian ditumpuk apa adanya (duplikat tetap ada)','UNION':'baris ditumpuk lalu duplikat dihapus','EXCEPT':'baris bagian pertama yang tidak ada di bagian berikutnya','MINUS':'baris bagian pertama yang tidak ada di bagian berikutnya','INTERSECT':'hanya baris yang ada di semua bagian'};
+    story.push({title,kind,items:[`Menggabungkan ${parts.length} hasil query secara vertikal dengan ${ops.map(o=>code(o)+': '+expl[o]).join('; ')}. Jumlah dan urutan kolom tiap bagian harus sama.`]});
+    if(ops.includes('UNION'))pits.add(`${title}: UNION (tanpa ALL) mengurutkan dan menghapus duplikat, yang mahal pada data besar. Pakai UNION ALL bila duplikat memang tidak mungkin atau boleh.`);
+    return id;
+  }
+  return qSelect(ts,scope,kind,title);
+}
+function descCol(c){
+  let alias=null,body=c;const ai=lastTop(c,x=>isK(x,'AS'));
+  if(ai>0&&c[ai+1]){alias=c[ai+1].v;body=c.slice(0,ai)}
+  else if(c.length>2&&c[1].k==='op'&&c[1].v==='='&&(c[0].k==='w'||c[0].k==='id')){alias=c[0].v;body=c.slice(2)}
+  else if(c.length>1){const L=c[c.length-1],P=c[c.length-2];if(((L.k==='w'&&!KW.has(L.up))||L.k==='id')&&P.k!=='.'&&P.k!=='op'&&P.k!==','){alias=L.v;body=c.slice(0,-1)}}
+  if(alias)alias=unq(alias).replace(/^'|'$/g,'');
+  const txt=tt(collapse(body)),L=body[body.length-1];
+  const star=L&&L.k==='op'&&L.v==='*'&&(body.length===1||body[body.length-2].k==='.');
+  const oi=topIndex(body,x=>isK(x,'OVER'));
+  let kind='expr';
+  if(star)kind='star';else if(oi>=0)kind='win';
+  else if(body.some((x,i)=>x.k==='w'&&AGG.has(x.up)&&body[i+1]&&body[i+1].k==='('))kind='agg';
+  else if(collapse(body).some(x=>x.up==='(SUBQUERY)'))kind='sub';
+  else if(body.some(x=>isK(x,'CASE')))kind='case';
+  else if(body.every(x=>x.k==='w'||x.k==='id'||x.k==='.'))kind='col';
+  let fn=null,part=null,ord=null;
+  if(kind==='win'){
+    fn=tt(collapse(body.slice(0,oi)));const ob=body[oi+1];
+    if(ob&&ob.k==='('){const inner=body.slice(oi+2,closeP(body,oi+1));
+      const pi=inner.findIndex(x=>isK(x,'PARTITION BY')),o2=inner.findIndex(x=>isK(x,'ORDER BY')),fr=inner.findIndex(x=>isK(x,'ROWS','RANGE'));
+      if(pi>=0)part=tt(inner.slice(pi+1,o2>pi?o2:fr>pi?fr:inner.length));
+      if(o2>=0)ord=tt(inner.slice(o2+1,fr>o2?fr:inner.length));}
+  }
+  const name=alias||(kind==='col'?unq(body[body.length-1].v):txt);
+  return {alias,name,txt,kind,fn,part,ord};
+}
+const JOINTXT={
+  'JOIN':'INNER JOIN: hanya baris yang punya pasangan di kedua sisi yang dipertahankan',
+  'INNER JOIN':'INNER JOIN: hanya baris yang punya pasangan di kedua sisi yang dipertahankan',
+  'LEFT JOIN':'LEFT JOIN: semua baris dari sisi kiri tetap ada; kolom dari tabel ini berisi NULL bila tidak ada pasangan',
+  'LEFT OUTER JOIN':'LEFT JOIN: semua baris dari sisi kiri tetap ada; kolom dari tabel ini berisi NULL bila tidak ada pasangan',
+  'RIGHT JOIN':'RIGHT JOIN: semua baris dari tabel ini tetap ada; kolom sisi kiri berisi NULL bila tidak ada pasangan',
+  'RIGHT OUTER JOIN':'RIGHT JOIN: semua baris dari tabel ini tetap ada; kolom sisi kiri berisi NULL bila tidak ada pasangan',
+  'FULL JOIN':'FULL JOIN: semua baris dari kedua sisi dipertahankan; yang tidak berpasangan diisi NULL',
+  'FULL OUTER JOIN':'FULL JOIN: semua baris dari kedua sisi dipertahankan; yang tidak berpasangan diisi NULL',
+  'CROSS JOIN':'CROSS JOIN: setiap baris dipasangkan dengan setiap baris lain (jumlah baris = kiri × kanan)',
+  'CROSS APPLY':'CROSS APPLY: ekspresi di kanan dijalankan per baris kiri; baris kiri tanpa hasil dibuang',
+  'OUTER APPLY':'OUTER APPLY: seperti CROSS APPLY, tetapi baris kiri tetap dipertahankan',
+  'LEFT SEMI JOIN':'LEFT SEMI JOIN: menyaring baris kiri yang punya pasangan, tanpa mengambil kolom kanan',
+  'LEFT ANTI JOIN':'LEFT ANTI JOIN: menyimpan baris kiri yang tidak punya pasangan',
+  ',':'join gaya lama (koma): semua kombinasi baris, syarat penghubungnya biasanya ditulis di WHERE'};
+const WRAPFN=/^(YEAR|MONTH|DAY|DATE|CAST|CONVERT|UPPER|LOWER|TRIM|LTRIM|RTRIM|SUBSTRING|SUBSTR|LEFT|RIGHT|DATE_FORMAT|TO_DATE|TO_CHAR|COALESCE|ISNULL|NVL|DATEPART|DATEADD|FORMAT|DATE_TRUNC|TRUNC|ABS|ROUND|CONCAT)$/;
+function qSelect(ts,scope,kind,title){
+  while(ts.length&&ts[0].k==='('&&closeP(ts,0)===ts.length-1)ts=ts.slice(1,-1);
+  if(isK(ts[0],'WITH'))return qExpr(ts,scope,kind,title);
+  const CL=['SELECT','FROM','WHERE','GROUP BY','HAVING','QUALIFY','WINDOW','ORDER BY','LIMIT','OFFSET','FETCH','INTO'];
+  const C={};let cur=null,d=0;
+  for(const x of ts){if(x.k===')')d--;if(d===0&&x.k==='w'&&CL.includes(x.up)&&!(x.up==='INTO'&&cur!=='SELECT')){cur=x.up;C[cur]=[];if(x.k==='(')d++;continue}if(x.k==='(')d++;if(cur)C[cur].push(x)}
+  if(!C.SELECT){const id=newNode(kind,title,[trunc(tt(ts),30)]);story.push({title,kind,items:[`Blok ${code(trunc(tt(ts),80))} bukan SELECT biasa (misalnya VALUES).`]});return id}
+  const id=newNode(kind,title,[]),node=G.nodes.get(id);
+  const subIn=(arr,where)=>{if(!arr)return;for(let i=0;i<arr.length;i++){if(arr[i].k==='('&&isK(arr[i+1],'SELECT','WITH')){const j=closeP(arr,i);edge(qExpr(arr.slice(i+1,j),scope,'sub',`subquery ${where} · ${title}`),id);i=j}}};
+  let sel=C.SELECT.slice(),distinct=false,top=null;
+  if(isK(sel[0],'DISTINCT')){distinct=true;sel.shift()}else if(isK(sel[0],'ALL'))sel.shift();
+  if(isK(sel[0],'TOP')){if(sel[1]&&sel[1].k==='('){const e=closeP(sel,1);top=tt(sel.slice(2,e));sel=sel.slice(e+1)}else{top=sel[1]?sel[1].v:'';sel=sel.slice(2)}if(isK(sel[0],'PERCENT')){top+='%';sel.shift()}if(isK(sel[0],'WITH')&&sel[1]&&sel[1].v.toUpperCase()==='TIES')sel=sel.slice(2)}
+  const cols=splitTop(sel,x=>x.k===',').map(s=>s.ts).filter(a=>a.length);
+  const cd=cols.map(descCol);
+  subIn(C.SELECT,'SELECT');
+  // FROM & JOIN
+  const joins=[];
+  if(C.FROM){
+    const segs=splitTop(C.FROM,x=>x.k===','||(x.k==='w'&&(/JOIN$/.test(x.up)||/APPLY$/.test(x.up))));
+    segs.forEach((s,k)=>{
+      let a=s.ts;if(!a.length)return;
+      const jt=k===0?'FROM':s.sep.k===','?',':s.sep.up;
+      if(isK(a[0],'LATERAL'))a=a.slice(1);
+      const oi=topIndex(a,x=>isK(x,'ON','USING'));
+      const src=oi>=0?a.slice(0,oi):a,cond=oi>=0?a.slice(oi+1):[];
+      let name,alias=null,sid;
+      if(src[0]&&src[0].k==='('){
+        const e=closeP(src,0),inner=src.slice(1,e);let rest=src.slice(e+1);if(isK(rest[0],'AS'))rest=rest.slice(1);
+        if(rest[0]&&(rest[0].k==='id'||(rest[0].k==='w'&&!KW.has(rest[0].up))))alias=unq(rest[0].v);
+        if(isK(inner[0],'SELECT','WITH')||(inner[0]&&inner[0].k==='(')){sid=qExpr(inner,scope,'sub',alias?`subquery ${alias}`:'subquery di FROM');name=alias||'subquery'}
+        else{name=tt(inner);sid=srcId(name,scope)}
+      }else{
+        const parts=[src[0]];let i=1;while(src[i]&&src[i].k==='.'&&src[i+1]){parts.push(src[i],src[i+1]);i+=2}
+        name=parts.map(p=>p.v).join('');let fnTab=false;
+        if(src[i]&&src[i].k==='('){i=closeP(src,i)+1;fnTab=true}
+        let rest=src.slice(i);if(isK(rest[0],'AS'))rest=rest.slice(1);
+        if(rest[0]&&(rest[0].k==='id'||(rest[0].k==='w'&&!KW.has(rest[0].up))))alias=unq(rest[0].v);
+        if(/NOLOCK/i.test(tt(rest)))pits.add(`${title}: hint NOLOCK pada ${unq(name)} bisa membaca data yang belum di-commit (dirty read), termasuk baris ganda atau hilang.`);
+        sid=srcId(name,scope);if(fnTab)name+='(…)';
+      }
+      edge(sid,id);subIn(cond,'ON');
+      joins.push({jt,name:unq(name),alias,cond:tt(collapse(cond)),condT:cond,using:oi>=0&&isK(a[oi],'USING')});
+    });
+  }
+  joinCount+=Math.max(0,joins.length-1);
+  const condSplit=arr=>{const out=[];let c=[],dd=0,btw=false;for(const x of arr){if(x.k===')')dd--;if(dd===0&&isK(x,'BETWEEN'))btw=true;if(dd===0&&isK(x,'AND')){if(btw){btw=false;c.push(x);continue}out.push(c);c=[];continue}if(x.k==='(')dd++;c.push(x)}if(c.length)out.push(c);return out};
+  const where=C.WHERE?condSplit(C.WHERE):[];
+  subIn(C.WHERE,'WHERE');subIn(C.HAVING,'HAVING');subIn(C.QUALIFY,'QUALIFY');
+  const gb=C['GROUP BY']?splitTop(C['GROUP BY'],x=>x.k===',').map(s=>tt(s.ts)):[];
+  const ob=C['ORDER BY']?splitTop(C['ORDER BY'],x=>x.k===',').map(s=>tt(s.ts)):[];
+  const limit=C.LIMIT?tt(C.LIMIT):C.FETCH?((tt(C.FETCH).match(/\d+/)||[''])[0]):top;
+  // cerita
+  const it=[],lbl=j=>code(j.name)+(j.alias&&j.alias.toLowerCase()!==shortName(j.name).toLowerCase()?` (alias ${code(j.alias)})`:'');
+  if(joins.length){
+    it.push(`Membaca data dari ${lbl(joins[0])}.`);
+    joins.slice(1).forEach(j=>it.push(`Menggabungkan dengan ${lbl(j)}. ${esc(JOINTXT[j.jt]||j.jt)}${j.cond?(j.using?'. Kolom penghubung: ':'. Syaratnya: ')+code(j.cond):''}.`));
+  }else it.push('Tidak membaca tabel; hanya menghitung ekspresi.');
+  if(where.length)it.push(`Menyaring baris (WHERE), hanya yang memenuhi ${where.length>1?'semua syarat berikut':'syarat'}:`+ulist(where.map(w=>code(tt(collapse(w))))));
+  const aggs=cd.filter(c=>c.kind==='agg'),wins=cd.filter(c=>c.kind==='win');
+  const aggTxt=aggs.map(a=>code(a.txt)+(a.alias?' → '+code(a.alias):'')).join(', ');
+  if(gb.length)it.push(`Mengelompokkan per ${gb.map(code).join(', ')}: setiap kombinasi nilai menjadi satu baris${aggs.length?', lalu menghitung '+aggTxt:''}.`);
+  else if(aggs.length&&!wins.length)it.push(`Meringkas seluruh baris menjadi satu baris dengan ${aggTxt}.`);
+  if(C.HAVING)it.push(`Menyaring hasil pengelompokan (HAVING): ${code(tt(collapse(C.HAVING)))}.`);
+  wins.forEach(w=>it.push(`Menghitung ${code(w.fn)}${w.alias?' sebagai '+code(w.alias):''} sebagai fungsi jendela${w.part?', dihitung terpisah per '+code(w.part):''}${w.ord?', berurutan menurut '+code(w.ord):''}. Jumlah baris tidak berkurang.`));
+  if(C.QUALIFY)it.push(`Menyaring hasil fungsi jendela (QUALIFY): ${code(tt(collapse(C.QUALIFY)))}.`);
+  const KL={col:'kolom',agg:'agregat',win:'fungsi jendela',case:'kondisional CASE',sub:'subquery skalar',expr:'hasil hitungan'};
+  const shown=cd.slice(0,14).map(c=>c.kind==='star'?`${code(c.txt)}: semua kolom dari sumber`:`${code(c.name)} <span class="note">${KL[c.kind]}${c.kind!=='col'&&c.alias?' · '+esc(trunc(c.txt,90)):''}</span>`);
+  it.push(`Mengeluarkan ${cols.length} kolom${distinct?', lalu menghapus baris duplikat (DISTINCT)':''}:`+ulist(shown)+(cols.length>14?`<span class="note">… dan ${cols.length-14} kolom lainnya</span>`:''));
+  if(ob.length)it.push(`Mengurutkan menurut ${ob.map(code).join(', ')}${ob.some(o=>/\bDESC\b/i.test(o))?' (DESC: dari nilai terbesar)':''}.`);
+  if(limit)it.push(`Hanya mengambil ${esc(limit)} baris pertama${top?' (TOP)':''}.`);
+  if(C.INTO){const t=tt(C.INTO);it.push(`Menyimpan hasil ke tabel baru ${code(t)} (SELECT … INTO).`);const tid='g:'+t.toLowerCase();G.nodes.set(tid,{id:tid,kind:'target',title:t,steps:['SELECT INTO'],ord:++QN});edge(id,tid);G.targets[t.toLowerCase()]=tid}
+  // kartu diagram
+  const st=[];
+  joins.forEach((j,k)=>st.push(k===0?`FROM ${j.alias||shortName(j.name)}`:`${j.jt===','?'CROSS (koma)':j.jt.replace(' OUTER','')} ${j.alias||shortName(j.name)}`));
+  if(where.length)st.push(`WHERE · ${where.length} syarat`);
+  if(gb.length)st.push('GROUP BY '+gb.join(', '));else if(aggs.length&&!wins.length)st.push('agregat seluruh baris');
+  if(C.HAVING)st.push('HAVING '+tt(collapse(C.HAVING)));
+  wins.forEach(w=>st.push(w.fn+(w.part?' per '+w.part:'')));
+  if(C.QUALIFY)st.push('QUALIFY '+tt(collapse(C.QUALIFY)));
+  if(distinct)st.push('DISTINCT');
+  if(ob.length)st.push('ORDER BY '+ob.join(', '));
+  if(limit)st.push((top?'TOP ':'LIMIT ')+limit);
+  st.push(`→ ${cols.length} kolom`);
+  node.steps=st;
+  story.push({title,kind,items:it});
+  // jebakan
+  const flat=collapse(ts);
+  if(cd.some(c=>c.kind==='star'))pits.add(`${title}: memakai SELECT *. Kolom hasil ikut berubah bila tabel sumber berubah, dan kolom yang tidak perlu tetap dibaca (mahal di format kolumnar seperti Delta/Parquet).`);
+  joins.filter(j=>/^LEFT/.test(j.jt)).forEach(j=>{
+    const a=(j.alias||shortName(j.name)).toLowerCase();
+    where.forEach(w=>{const s=tt(collapse(w));
+      const refs=w.some((x,i)=>(x.k==='w'||x.k==='id')&&unq(x.v).toLowerCase()===a&&w[i+1]&&w[i+1].k==='.');
+      if(refs&&!/\bIS\s+(NOT\s+)?NULL\b|COALESCE|ISNULL|NVL|IFNULL/i.test(s))pits.add(`${title}: syarat WHERE "${s}" memakai kolom dari tabel LEFT JOIN ${a}. Baris tanpa pasangan bernilai NULL sehingga ikut terbuang, dan LEFT JOIN berperilaku seperti INNER JOIN. Pindahkan syarat itu ke ON bila semua baris kiri memang harus tetap ada.`)});
+  });
+  flat.forEach((x,i)=>{if(isK(x,'NOT')&&isK(flat[i+1],'IN')&&flat[i+2]&&flat[i+2].up==='(SUBQUERY)')pits.add(`${title}: NOT IN (subquery). Bila subquery mengembalikan satu saja nilai NULL, hasilnya kosong. Lebih aman pakai NOT EXISTS atau LEFT ANTI JOIN.`)});
+  where.forEach(w=>{if(w[0]&&w[0].k==='w'&&w[1]&&w[1].k==='('&&WRAPFN.test(w[0].up))pits.add(`${title}: "${tt(collapse(w))}" membungkus kolom dengan fungsi. Filter seperti ini biasanya tidak bisa memakai index (SQL Server) atau data skipping/partition pruning (Delta). Tulis sebagai rentang pada kolom aslinya bila bisa.`)});
+  flat.forEach((x,i)=>{if(isK(x,'LIKE','ILIKE')&&flat[i+1]&&flat[i+1].k==='str'&&/^'%/.test(flat[i+1].v))pits.add(`${title}: LIKE ${flat[i+1].v} diawali wildcard, sehingga seluruh data harus dipindai.`)});
+  if((kind==='cte'||kind==='sub')&&ob.length&&!limit)pits.add(`${title}: ORDER BY di dalam CTE/subquery tanpa LIMIT/TOP tidak menjamin urutan hasil akhir dan bisa diabaikan engine.`);
+  if(joins.some(j=>j.jt===',')&&!where.length)pits.add(`${title}: join dengan koma tanpa WHERE menghasilkan perkalian kartesius (semua kombinasi baris).`);
+  joins.forEach(j=>{if(j.condT.length&&topIndex(j.condT,x=>isK(x,'OR'))>=0)pits.add(`${title}: syarat JOIN memakai OR (${trunc(j.cond,70)}). Ini sering memaksa nested loop dan lambat; pertimbangkan dua join terpisah + UNION ALL.`)});
+  if(distinct&&gb.length)pits.add(`${title}: DISTINCT bersama GROUP BY biasanya berlebihan; GROUP BY sudah menghasilkan baris unik per kelompok.`);
+  return id;
+}
+function readName(arr,j){while(isK(arr[j],'TABLE','IF NOT EXISTS','IF','NOT','EXISTS','OR','REPLACE','TEMPORARY','TEMP','VIEW','MATERIALIZED','INTO','OVERWRITE'))j++;if(!arr[j])return null;const p=[arr[j]];j++;while(arr[j]&&arr[j].k==='.'&&arr[j+1]){p.push(arr[j],arr[j+1]);j+=2}return p.map(x=>x.v).join('').replace(/[\[\]"`]/g,'')}
+function explainSQL(src){
+  G={nodes:new Map(),edges:[],targets:{}};QN=0;story=[];pits=new Set();joinCount=0;
+  const all=mergePhrases(sqlTokens(src)).filter(x=>x.k!=='cl'&&x.k!=='cb');
+  const stmts=splitTop(all,x=>x.k===';').map(s=>s.ts).filter(s=>s.length);
+  if(!stmts.length)throw new Error('Tempel query SQL terlebih dahulu.');
+  stmts.forEach((st,si)=>{
+    const sfx=stmts.length>1?` (pernyataan ${si+1})`:'';
+    let i=0,d=0;for(;i<st.length;i++){const x=st[i];if(x.k===')')d--;if(d===0&&(isK(x,'SELECT')||(isK(x,'WITH')&&!(st[i+1]&&st[i+1].k==='('))))break;if(x.k==='(')d++}
+    const pre=st.slice(0,i);
+    if(i>=st.length||pre.some(x=>isK(x,'UPDATE','DELETE FROM','DELETE','MERGE INTO','MERGE'))){
+      story.push({title:'Pernyataan '+(si+1),kind:'other',items:[`${code(trunc(tt(st),90))} bukan query SELECT. Penjelas ini fokus pada SELECT, CTE, INSERT … SELECT, dan CREATE TABLE … AS SELECT.`]});return}
+    let target=null,verb='';
+    const ins=pre.findIndex(x=>x.k==='w'&&/^INSERT/.test(x.up));
+    if(ins>=0){target=readName(pre,ins+1);verb=/OVERWRITE/.test(pre[ins].up)||isK(pre[ins+1],'OVERWRITE')?'INSERT OVERWRITE':'INSERT INTO'}
+    else{const c=pre.findIndex(x=>x.k==='w'&&/^CREATE/.test(x.up));if(c>=0){target=readName(pre,c+1);verb=/VIEW/.test(tt(pre))?'CREATE VIEW AS':'CREATE TABLE AS'}}
+    const id=qExpr(st.slice(i),{},'main',target?'Query sumber'+sfx:'Hasil akhir'+sfx);
+    if(target){
+      const tid='g:'+target.toLowerCase();G.nodes.set(tid,{id:tid,kind:'target',title:target,steps:[verb],ord:++QN});edge(id,tid);G.targets[target.toLowerCase()]=tid;
+      story.push({title:'Simpan ke '+target,kind:'target',items:[verb.startsWith('INSERT')?`Hasil di atas ${verb==='INSERT OVERWRITE'?'menimpa seluruh isi':'ditambahkan ke'} tabel ${code(target)}.`:`Hasil di atas disimpan sebagai ${verb.includes('VIEW')?'view':'tabel baru'} ${code(target)}.`]});
+    }
+  });
+  return {story,pits:[...pits]};
+}
+function drawFlow(){
+  const ns=[...G.nodes.values()],W=236,GX=64,GY=14,P=14;
+  const dep={};ns.forEach(n=>dep[n.id]=0);
+  for(let k=0;k<=ns.length;k++){let ch=false;for(const e of G.edges){if(dep[e.b]<dep[e.a]+1&&dep[e.a]<60){dep[e.b]=dep[e.a]+1;ch=true}}if(!ch)break}
+  for(let pass=0;pass<4;pass++){[...ns].sort((a,b)=>dep[b.id]-dep[a.id]).forEach(n=>{if(n.kind!=='table'&&n.kind!=='sub')return;const o=G.edges.filter(e=>e.a===n.id).map(e=>dep[e.b]);if(!o.length)return;const t=Math.min(...o)-1;if(n.kind==='table')dep[n.id]=Math.max(0,t);else if(t>dep[n.id]){dep[n.id]=t}})}
+  for(let k=0;k<=ns.length;k++){let ch=false;for(const e of G.edges){if(dep[e.b]<dep[e.a]+1){dep[e.b]=dep[e.a]+1;ch=true}}if(!ch)break}
+  const H=n=>n.kind==='table'?42:44+Math.min(n.steps.length,9)*19+8;
+  const maxD=Math.max(0,...ns.map(n=>dep[n.id]));
+  const cols=Array.from({length:maxD+1},()=>[]);ns.forEach(n=>cols[dep[n.id]].push(n));
+  const colH=c=>c.reduce((s,n)=>s+H(n),0)+GY*Math.max(0,c.length-1);
+  const Hmax=Math.max(...cols.map(colH)),pos={};
+  cols.forEach((c,dx)=>{
+    const bc=n=>{const ys=G.edges.filter(e=>e.b===n.id&&pos[e.a]).map(e=>pos[e.a].y+pos[e.a].h/2);return ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:1e6+n.ord};
+    c.sort((a,b)=>bc(a)-bc(b)||a.ord-b.ord);
+    let y=P+(Hmax-colH(c))/2;c.forEach(n=>{pos[n.id]={x:P+dx*(W+GX),y,h:H(n)};y+=H(n)+GY});
+  });
+  const Wt=P*2+(maxD+1)*W+maxD*GX,Ht=Hmax+P*2,inP={},outP={};
+  ns.forEach(n=>{
+    const ins=G.edges.filter(e=>e.b===n.id).sort((a,b)=>pos[a.a].y-pos[b.a].y);ins.forEach((e,k)=>inP[e.a+'>'+e.b]=pos[n.id].y+pos[n.id].h*(k+1)/(ins.length+1));
+    const outs=G.edges.filter(e=>e.a===n.id).sort((a,b)=>pos[a.b].y-pos[b.b].y);outs.forEach((e,k)=>outP[e.a+'>'+e.b]=pos[n.id].y+pos[n.id].h*(k+1)/(outs.length+1));
+  });
+  let eg='';
+  G.edges.forEach(e=>{const a=pos[e.a],b=pos[e.b],k=e.a+'>'+e.b,x1=a.x+W+4,y1=Math.round(outP[k]),x2=b.x-3,y2=Math.round(inP[k]);if(x2<=x1)return;const mx=Math.round(x2-GX/2+4);
+    eg+=`<path d="M${x1},${y1} H${mx} V${y2} H${x2}" style="fill:none;stroke:var(--ink);stroke-width:2" shape-rendering="crispEdges" marker-end="url(#ah)"/>`});
+  const S={table:['var(--cd)','var(--ln)',2,'tabel','var(--ink)'],cte:['var(--pn)','var(--ln)',2,'CTE','var(--ink)'],sub:['var(--pn)','var(--ln)',2,'subquery','var(--ink)'],main:['var(--acc)','var(--on)',3,'hasil','var(--on)'],target:['var(--ink)','var(--ink)',2,'target','var(--bg)']};
+  let nd='';
+  ns.forEach(n=>{const p=pos[n.id],[f,sk,sw,tag,tc]=S[n.kind]||S.sub,tg=n.union?'union':tag;
+    nd+=`<g><rect x="${p.x+4}" y="${p.y+4}" width="${W}" height="${p.h}" style="fill:var(--ln)"/><rect x="${p.x}" y="${p.y}" width="${W}" height="${p.h}" style="fill:${f};stroke:${sk};stroke-width:${sw}${n.kind==='sub'?';stroke-dasharray:6 3':''}" shape-rendering="crispEdges"/>`;
+    if(n.kind==='table'){nd+=`<text x="${p.x+12}" y="${p.y+26}" style="fill:${tc};font:500 12.5px 'IBM Plex Mono',ui-monospace,monospace">${esc(trunc(n.title,24))}</text><text x="${p.x+W-10}" y="${p.y+26}" text-anchor="end" style="fill:var(--mu);font:12px 'IBM Plex Sans',system-ui,sans-serif">${tg}</text></g>`;return}
+    nd+=`<text x="${p.x+12}" y="${p.y+21}" style="fill:${tc};font:700 14px 'Pixelify Sans','IBM Plex Sans',sans-serif">${esc(trunc(n.title,n.kind==='sub'||n.union?17:22))}</text><text x="${p.x+W-10}" y="${p.y+21}" text-anchor="end" style="fill:${n.kind==='target'?'var(--bg)':n.kind==='main'?'var(--on)':'var(--mu)'};font:12px 'IBM Plex Sans',system-ui,sans-serif">${tg}</text>`;
+    nd+=`<line x1="${p.x+1}" x2="${p.x+W-1}" y1="${p.y+31}" y2="${p.y+31}" style="stroke:${n.kind==='target'?'var(--bg)':n.kind==='main'?'var(--on)':'var(--ln)'};stroke-width:2" shape-rendering="crispEdges"/>`;
+    const steps=n.steps.length>9?[...n.steps.slice(0,8),`… ${n.steps.length-8} langkah lagi`]:n.steps;
+    steps.forEach((s,k)=>{nd+=`<text x="${p.x+12}" y="${p.y+50+k*19}" style="fill:${tc};font:12px 'IBM Plex Mono',ui-monospace,monospace">${esc(trunc(s,31))}</text>`});
+    nd+='</g>'});
+  return `<svg width="${Wt}" height="${Ht}" viewBox="0 0 ${Wt} ${Ht}" role="img" aria-label="Diagram alur data query"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>${eg}${nd}</svg>`;
+}
+$('#qIn').value=`WITH orders_90d AS (
+    SELECT o.customer_id, o.order_id, o.amount, o.order_date
+    FROM sales.orders o
+    WHERE o.order_date >= DATEADD(day, -90, GETDATE())
+      AND o.status <> 'cancelled'
+),
+customer_spend AS (
+    SELECT customer_id, SUM(amount) AS total_spend, COUNT(*) AS order_count, MAX(order_date) AS last_order
+    FROM orders_90d
+    GROUP BY customer_id
+    HAVING COUNT(*) >= 2
+),
+ranked AS (
+    SELECT cs.*, c.region,
+           ROW_NUMBER() OVER (PARTITION BY c.region ORDER BY cs.total_spend DESC) AS rn
+    FROM customer_spend cs
+    JOIN dim.customer c ON c.customer_id = cs.customer_id
+)
+SELECT r.region, rg.region_name, r.customer_id, r.total_spend, r.order_count,
+       CASE WHEN r.total_spend > 10000000 THEN 'gold' ELSE 'silver' END AS tier
+FROM ranked r
+LEFT JOIN dim.region rg ON rg.region_code = r.region
+WHERE r.rn <= 10
+  AND rg.is_active = 1
+  AND r.customer_id NOT IN (SELECT customer_id FROM sales.blacklist)
+ORDER BY r.region, r.total_spend DESC;`;
+function qRun(){
+  const st=$('#qSt');
+  try{
+    const r=explainSQL($('#qIn').value);st.textContent='';st.className='st';
+    const ns=[...G.nodes.values()],cnt=k=>ns.filter(n=>n.kind===k).length;
+    $('#qK').innerHTML=`<div><span>Tabel sumber</span><b>${cnt('table')}</b></div><div><span>CTE</span><b>${cnt('cte')}</b></div><div><span>Subquery</span><b>${cnt('sub')}</b></div><div><span>Join</span><b>${joinCount}</b></div><div><span>Catatan</span><b>${r.pits.length}</b></div>`;
+    $('#qFlow').innerHTML=drawFlow();
+    const KL={cte:'CTE ',sub:'',main:'',target:'',other:''};
+    $('#qSteps').innerHTML=r.story.map((s,i)=>`<li class="${s.kind}"><h4>${i+1}. ${KL[s.kind]||''}${esc(s.title)}</h4>${ulist(s.items)}</li>`).join('');
+    $('#qPit').innerHTML=r.pits.length?r.pits.map(p=>`<li>${esc(p)}</li>`).join(''):'<li>Tidak ada pola berisiko yang terdeteksi.</li>';
+  }catch(e){stat(st,false,e.line?`${e.message} (baris ${e.line}, kolom ${e.col})`:e.message);$('#qFlow').innerHTML='';$('#qSteps').innerHTML='';$('#qPit').innerHTML='';$('#qK').innerHTML=''}
+}
+$('#qGo').onclick=qRun;
+$('#qTidy').onclick=()=>{try{$('#qIn').value=fmtSQL($('#qIn').value,{indent:4,kcase:'upper'});qRun()}catch(e){stat($('#qSt'),false,e.message)}};
+$('#qClear').onclick=()=>{$('#qIn').value='';$('#qIn').focus()};
+
+/* =====================================================
+   REGEX TESTER
+   ===================================================== */
+const NIK_RE='^(1[1-9]|21|3[1-6]|5[1-3]|6[1-5]|7[1-6]|8[12]|9[1-7])\\d{4}(0[1-9]|[12]\\d|3[01]|4[1-9]|[56]\\d|7[01])(0[1-9]|1[0-2])\\d{2}\\d{4}$';
+const RXP=[
+  ['Email','^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$','gim',''],
+  ['No. HP Indonesia','^(\\+62|62|0)8[1-9]\\d{6,10}$','gm',''],
+  ['NIK',NIK_RE,'gm',''],
+  ['NPWP','^\\d{2}\\.?\\d{3}\\.?\\d{3}\\.?\\d-?\\d{3}\\.?\\d{3}$|^\\d{16}$','gm',''],
+  ['Tanggal dd/mm/yyyy','^(0[1-9]|[12]\\d|3[01])[/-](0[1-9]|1[0-2])[/-](19|20)\\d{2}$','gm',''],
+  ['Kode pos','^[1-9]\\d{4}$','gm',''],
+  ['Plat nomor','^[A-Z]{1,2} ?\\d{1,4} ?[A-Z]{0,3}$','gim',''],
+  ['Nominal Rupiah','^Rp\\.? ?\\d{1,3}(\\.\\d{3})*(,\\d{1,2})?$','gim',''],
+  ['Ambil domain email','@([\\w.-]+)$','gm','$1'],
+  ['Spasi berlebih','[ \\t]{2,}','g',' '],
+  ['HP ke format +62','^(?:\\+?62|0)(8\\d{7,11})$','gm','+62$1']];
+$('#rPre').innerHTML=RXP.map((p,i)=>`<button data-i="${i}">${esc(p[0])}</button>`).join('');
+$('#rT').value=`budi.santoso@gmail.com
+siti@perusahaan
+081234567890
++6281298765432
+6285711223344
+3273011205900002
+3273015705920004
+9973011205900002
+01.234.567.8-901.000
+12/05/1990
+31/13/2024
+40115
+B 1234 XYZ
+Rp 1.250.000,50
+Jl.  Asia   Afrika  No. 8`;
+function rxRun(){
+  const p=$('#rP').value,f=[...new Set($('#rF').value.replace(/[^dgimsuyv]/g,''))].join(''),rp=$('#rR').value,txt=$('#rT').value,st=$('#rSt');
+  if(!p){st.className='st';st.textContent='';$('#rHl').textContent=txt;$('#rM').innerHTML='';$('#rCode').value='';$('#rRepBox').hidden=true;return}
+  let re,re1;
+  try{re=new RegExp(p,f.includes('g')?f:f+'g');re1=new RegExp(p,f.replace('g','').replace('y',''))}catch(e){stat(st,false,'Pola tidak valid: '+e.message);$('#rHl').textContent=txt;$('#rM').innerHTML='';return}
+  let html='',last=0,n=0;const rows=[];
+  for(const m of txt.matchAll(re)){if(n>=3000)break;html+=esc(txt.slice(last,m.index))+'<mark>'+esc(m[0])+'</mark>';last=m.index+m[0].length;n++;if(rows.length<200)rows.push(m)}
+  html+=esc(txt.slice(last));$('#rHl').innerHTML=html||' ';
+  const lines=txt.split('\n').filter(l=>l.trim()),ok=lines.filter(l=>re1.test(l)).length;
+  stat(st,n>0,`${n} kecocokan · ${ok} dari ${lines.length} baris mengandung kecocokan`+(/^\^/.test(p)&&!f.includes('m')?'\nPola diawali ^ tanpa flag m hanya mencocokkan awal teks; tambahkan flag m untuk menguji per baris.':''));
+  const gN=rows.length?Math.max(...rows.map(m=>m.length-1)):0;
+  $('#rM').innerHTML=rows.length?'<thead><tr><th class="n">#</th><th>Kecocokan</th><th class="n">Posisi</th>'+Array.from({length:gN},(_,i)=>`<th>Grup ${i+1}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(0,50).map((m,i)=>`<tr><td class="n">${i+1}</td><td class="mono">${esc(m[0])}</td><td class="n">${m.index}</td>${Array.from({length:gN},(_,k)=>`<td class="mono">${m[k+1]==null?'<span class="note">tidak ada</span>':esc(m[k+1])}</td>`).join('')}</tr>`).join('')+'</tbody>':'';
+  $('#rRepBox').hidden=!rp;if(rp)$('#rOut').value=txt.replace(re,rp);
+  const ci=f.includes('i'),pj=(ci?'(?i)':'')+p,sq=pj.replace(/\\/g,'\\\\').replace(/'/g,"\\'"),pq=p.replace(/'/g,"''"),py=p.includes('"')?`r'${p}'`:`r"${p}"`,pyj=pj.includes('"')?`r'${pj}'`:`r"${pj}"`;
+  $('#rCode').value=`# PySpark (regex Java; flag i ditulis sebagai (?i))
+from pyspark.sql import functions as F
+df.filter(F.col("kolom").rlike(${pyj}))
+df = df.withColumn("hasil", F.regexp_extract("kolom", ${pyj}, ${gN?1:0}))`+(rp?`
+df = df.withColumn("bersih", F.regexp_replace("kolom", ${pyj}, "${rp.replace(/"/g,'\\"')}"))`:'')+`
+
+-- Spark SQL (backslash harus digandakan di literal string)
+SELECT * FROM t WHERE kolom RLIKE '${sq}';
+
+-- PostgreSQL
+SELECT * FROM t WHERE kolom ${ci?'~*':'~'} '${pq}';
+
+-- SQL Server 2025 / Azure SQL
+SELECT * FROM t WHERE REGEXP_LIKE(kolom, '${pq}'${ci?", 'i'":''});
+
+# Python
+import re
+pola = re.compile(${py}${ci?', re.I':''})`;
+}
+$('#rPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=RXP[+b.dataset.i];$('#rP').value=p[1];$('#rF').value=p[2];$('#rR').value=p[3];rxRun()};
+['rP','rF','rT','rR'].forEach(id=>$('#'+id).addEventListener('input',rxRun));
+$('#rP').value=RXP[1][1];
+
+/* ---------- cleaning rules ---------- */
+const MONX={jan:1,januari:1,january:1,feb:2,peb:2,februari:2,pebruari:2,february:2,mar:3,maret:3,march:3,apr:4,april:4,mei:5,may:5,jun:6,juni:6,june:6,jul:7,juli:7,july:7,agu:8,agt:8,ags:8,agustus:8,aug:8,august:8,sep:9,sept:9,september:9,okt:10,oktober:10,oct:10,october:10,nov:11,nop:11,november:11,nopember:11,des:12,desember:12,dec:12,december:12};
+function parseDateStr(s,order){
+  let m,y,mo,d;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[ T].*)?$/)))[y,mo,d]=[+m[1],+m[2],+m[3]];
+  else if(/^(19|20)\d{6}$/.test(s))[y,mo,d]=[+s.slice(0,4),+s.slice(4,6),+s.slice(6)];
+  else if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})(?:\s.*)?$/))){let a=+m[1],b=+m[2];y=+m[3];if(m[3].length===2)y+=y>=50?1900:2000;[d,mo]=order==='mdy'?[b,a]:[a,b];if(mo>12&&d<=12)[d,mo]=[mo,d]}
+  else if((m=s.match(/^(\d{1,2})[\s\-\/.]+([A-Za-z]+)\.?[\s\-\/.,]+(\d{2}|\d{4})$/))){d=+m[1];mo=MONX[m[2].toLowerCase()];y=+m[3];if(m[3].length===2)y+=y>=50?1900:2000}
+  else if((m=s.match(/^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/))){mo=MONX[m[1].toLowerCase()];d=+m[2];y=+m[3]}
+  else if(/^\d{5}(\.\d+)?$/.test(s)&&+s>20000&&+s<80000){const t=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,d:t.getUTCDate(),xl:true}}
+  if(!y||!mo||!d||!validD(y,mo,d))return null;return {y,mo,d};
+}
+const PROV=new Set([11,12,13,14,15,16,17,18,19,21,31,32,33,34,35,36,51,52,53,61,62,63,64,65,71,72,73,74,75,76,81,82,91,92,93,94,95,96,97]);
+function nikCheck(raw){
+  const n=raw.replace(/[\s.\-]/g,'');
+  if(!/^\d+$/.test(n))return {bad:'mengandung huruf atau simbol'};
+  if(n.length!==16)return {bad:`harus 16 digit (ada ${n.length})`};
+  const pv=+n.slice(0,2);if(!PROV.has(pv))return {bad:`kode provinsi ${n.slice(0,2)} tidak dikenal`};
+  const dd=+n.slice(6,8),f=dd>40,day=f?dd-40:dd,mo=+n.slice(8,10),yy=+n.slice(10,12);
+  if(!validD(2000+yy,mo,day)&&!validD(1900+yy,mo,day))return {bad:'tanggal lahir di digit 7–12 tidak valid'};
+  if(n.slice(12)==='0000')return {bad:'nomor urut 0000'};
+  return {ok:n,info:`prov ${n.slice(0,2)} · lahir ${pad(day)}-${pad(mo)}-${pad(yy)} · ${f?'P':'L'}`};
+}
+function hpCheck(raw,fmt){
+  let t=raw.replace(/[^\d+]/g,'').replace(/(?!^)\+/g,''),n;
+  if(t.startsWith('+62'))n=t.slice(3);else if(t.startsWith('62'))n=t.slice(2);else if(t.startsWith('0'))n=t.slice(1);else if(t.startsWith('8'))n=t;else return {bad:'awalan bukan 0, 62, atau +62'};
+  if(/^[2-7]/.test(n))return {bad:'nomor telepon tetap (bukan seluler)'};
+  if(!/^8[1-9]\d{6,10}$/.test(n))return {bad:n.length<8||n.length>12?'panjang nomor tidak wajar':'bukan pola nomor seluler'};
+  return {ok:fmt==='0'?'0'+n:fmt==='62'?'62'+n:'+62'+n};
+}
+function rpParse(raw){
+  let t=raw.toLowerCase().replace(/rp\.?|idr/g,'').replace(/\s/g,''),mult=1;
+  const sm=t.match(/(juta|jt|ribu|rb|k|miliar|milyar|m|triliun|t)$/);
+  if(sm){mult={juta:1e6,jt:1e6,ribu:1e3,rb:1e3,k:1e3,miliar:1e9,milyar:1e9,m:1e9,triliun:1e12,t:1e12}[sm[1]];t=t.slice(0,-sm[1].length)}
+  const neg=/^-|^\(.*\)$/.test(t);t=t.replace(/[-()]/g,'');
+  const ld=t.lastIndexOf('.'),lc=t.lastIndexOf(',');
+  if(ld>=0&&lc>=0)t=lc>ld?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');
+  else if(lc>=0)t=/^\d{1,3}(,\d{3})+$/.test(t)&&mult===1?t.replace(/,/g,''):t.replace(',','.');
+  else if(ld>=0)t=/^\d{1,3}(\.\d{3})+$/.test(t)?t.replace(/\./g,''):t;
+  if(!/^\d+(\.\d+)?$/.test(t))return null;
+  const v=Math.round(+t*mult*100)/100;return neg?-v:v;
+}
+const TYPO={'gmial.com':'gmail.com','gmai.com':'gmail.com','gmail.co':'gmail.com','gamil.com':'gmail.com','gmail.con':'gmail.com','yahoo.co':'yahoo.co.id','yaho.com':'yahoo.com','yahooo.com':'yahoo.com','hotmail.co':'hotmail.com','outlook.co':'outlook.com'};
+const CL_SAMPLE={
+  teks:`  PT   Maju  Jaya   \nbudi SANTOSO\n\u200bSiti Rahma\n\nJL. ASIA AFRIKA  NO 8\n   \njakarta selatan`,
+  tanggal:`2026-01-05\n05/01/2026\n5-1-26\n17 Agustus 1945\n12 Mei 2026\nDec 25, 2025\n20260131\n45678\n31/02/2026\n2026/13/01\n`,
+  hp:`081234567890\n+62 812-9876-5432\n62857 1122 3344\n8129998877\n(021) 5551234\n0812-345\n+6281234567890123\n\n0838.1234.5678`,
+  nik:`3273011205900002\n3273 0157 0892 0004\n32.73.01.1205900002\n9973011205900002\n327301120590000\n3273013405900002\n3273011205900000\nABC3011205900002`,
+  email:`  Budi.Santoso@Gmail.com \nsiti@gmial.com\nandi@perusahaan.co.id\nrina@@mail.com\ndewi.lestari@yahoo.co\n\nnoemail`,
+  rupiah:`Rp 1.250.000,50\nRp1.500.000\n1,250,000.75\n2.5jt\n750 rb\n1,5 M\nIDR 3.000\n(15.000)\nRp -\n12abc`};
+function clSetType(){
+  const t=$('#clType').value,o=$('#clOpt');
+  o.innerHTML=t==='teks'?`<label class="f">Huruf<select id="cO1"><option value="">Biarkan</option><option value="up">HURUF BESAR</option><option value="lo">huruf kecil</option><option value="ti">Awal Kapital</option></select></label><label class="c"><input type="checkbox" id="cO2" checked> Rapikan spasi ganda</label><label class="c"><input type="checkbox" id="cO3" checked> Hapus karakter tak terlihat</label>`
+   :t==='tanggal'?`<label class="f">Bila ambigu<select id="cO1"><option value="dmy">Hari dulu (dd/mm)</option><option value="mdy">Bulan dulu (mm/dd)</option></select></label><label class="f">Format hasil<select id="cO2"><option value="iso">yyyy-mm-dd</option><option value="dmy">dd/mm/yyyy</option></select></label>`
+   :t==='hp'?`<label class="f">Format hasil<select id="cO1"><option value="+62">+62812…</option><option value="62">62812…</option><option value="0">0812…</option></select></label>`
+   :t==='email'?`<label class="c"><input type="checkbox" id="cO1" checked> Huruf kecil</label>`:'';
+  $('#clIn').value=CL_SAMPLE[t];clRun();
+}
+function clRun(){
+  const t=$('#clType').value,trim=$('#clTrim').checked,nul=$('#clNull').checked,o1=$('#cO1'),o2=$('#cO2'),o3=$('#cO3');
+  const vals=$('#clIn').value.split('\n');if(vals.length>1&&vals[vals.length-1]==='')vals.pop();
+  const res=vals.slice(0,2000).map(v0=>{
+    let v=trim?v0.trim():v0;
+    if(v===''||(t!=='teks'&&!v.trim()))return {v0,out:nul?null:v,st:'null'};
+    let out=v,bad=null,info='';
+    if(t==='teks'){if(o3.checked)out=out.replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g,'');if(o2.checked)out=out.replace(/\s{2,}/g,' ');if(trim)out=out.trim();
+      out=o1.value==='up'?out.toUpperCase():o1.value==='lo'?out.toLowerCase():o1.value==='ti'?out.toLowerCase().replace(/(^|[\s\-'(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):out;
+      if(out===''&&nul)return {v0,out:null,st:'null'}}
+    else if(t==='tanggal'){const r=parseDateStr(v.trim(),o1.value);if(!r)bad='bukan tanggal yang valid';else{out=o2.value==='iso'?`${r.y}-${pad(r.mo)}-${pad(r.d)}`:`${pad(r.d)}/${pad(r.mo)}/${r.y}`;if(r.xl)info='nomor seri tanggal Excel'}}
+    else if(t==='hp'){const r=hpCheck(v,o1.value);r.ok?out=r.ok:bad=r.bad}
+    else if(t==='nik'){const r=nikCheck(v);r.ok?(out=r.ok,info=r.info):bad=r.bad}
+    else if(t==='email'){out=o1.checked?v.trim().toLowerCase():v.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(out))bad='format email tidak valid';else{const dm=out.split('@')[1].toLowerCase();if(TYPO[dm])info=`domain mungkin salah ketik, maksudnya ${TYPO[dm]}?`}}
+    else if(t==='rupiah'){const r=rpParse(v);if(r==null)bad='bukan nominal yang bisa dibaca';else out=String(r)}
+    if(bad)return {v0,out:null,st:'bad',why:bad};
+    return {v0,out,st:out===v0?'ok':'chg',why:info};
+  });
+  const c=k=>res.filter(r=>r.st===k).length;
+  $('#clK').innerHTML=`<div><span>Sudah bersih</span><b>${c('ok')}</b></div><div><span>Dibersihkan</span><b>${c('chg')}</b></div><div><span>Tidak valid</span><b>${c('bad')}</b></div><div><span>Kosong</span><b>${c('null')}</b></div>`;
+  const show=v=>v==null?'<span class="note">NULL</span>':`<span class="mono">"${esc(v)}"</span>`;
+  const badge={ok:'<span class="tag ok">bersih</span>',chg:'<span class="tag md">diubah</span>',bad:'<span class="tag hi">tidak valid</span>',null:'<span class="tag">kosong</span>'};
+  $('#clTab').innerHTML='<thead><tr><th>Nilai asli</th><th>Hasil</th><th>Status</th></tr></thead><tbody>'+res.map(r=>`<tr><td>${show(r.v0)}</td><td>${r.out==null?show(null):`<span class="mono">${esc(r.out)}</span>`}</td><td class="wrap">${badge[r.st]} ${r.why?`<span class="note">${esc(r.why)}</span>`:''}</td></tr>`).join('')+'</tbody>';
+  const nl=nul?`\ncol = F.when(F.trim(col) == "", F.lit(None)).otherwise(col)`:'';
+  const tr=trim?'F.trim(F.col("kolom"))':'F.col("kolom")';
+  let py='from pyspark.sql import functions as F\n\n';
+  if(t==='teks')py+=`col = ${tr}`+(o3.checked?`\ncol = F.regexp_replace(col, r"[\\x00-\\x1F\\x7F\\u200B-\\u200D\\uFEFF]", "")`:'')+(o2.checked?`\ncol = F.trim(F.regexp_replace(col, r"\\s{2,}", " "))`:'')+(o1.value==='up'?'\ncol = F.upper(col)':o1.value==='lo'?'\ncol = F.lower(col)':o1.value==='ti'?'\ncol = F.initcap(F.lower(col))':'')+nl+`\ndf = df.withColumn("kolom_bersih", col)`;
+  else if(t==='tanggal'){const dm=o1.value==='dmy';py+=`spark.conf.set("spark.sql.legacy.timeParserPolicy", "CORRECTED")
+
+s = ${tr}
+# nama bulan Indonesia → Inggris
+for a, b in [("(?i)mei", "May"), ("(?i)agu(stus)?|agt", "Aug"), ("(?i)okt(ober)?", "Oct"), ("(?i)des(ember)?", "Dec"), ("(?i)nop(ember)?", "Nov"), ("(?i)peb(ruari)?", "Feb"), ("(?i)juni", "Jun"), ("(?i)juli", "Jul"), ("(?i)maret", "Mar"), ("(?i)januari", "Jan"), ("(?i)februari", "Feb")]:
+    s = F.regexp_replace(s, a, b)
+pola = ["yyyy-MM-dd", "yyyy/MM/dd", ${dm?'"dd/MM/yyyy", "d/M/yyyy", "dd-MM-yyyy", "d-M-yy", "dd.MM.yyyy"':'"MM/dd/yyyy", "M/d/yyyy", "MM-dd-yyyy", "M-d-yy"'}, "yyyyMMdd", "d MMM yyyy", "d MMMM yyyy", "MMM d, yyyy"]
+col = F.coalesce(*[F.to_date(s, p) for p in pola],
+                 F.when(s.rlike(r"^\\d{5}$"), F.date_add(F.lit("1899-12-30").cast("date"), s.cast("int"))))  # nomor seri Excel
+${o2.value==='dmy'?'col = F.date_format(col, "dd/MM/yyyy")\n':''}df = df.withColumn("tanggal_bersih", col).withColumn("tanggal_valid", col.isNotNull())`}
+  else if(t==='hp')py+=`d = F.regexp_replace(F.col("kolom"), r"[^0-9]", "")
+nasional = F.regexp_replace(d, r"^(62|0)", "")
+valid = nasional.rlike(r"^8[1-9][0-9]{6,10}$")
+df = (df.withColumn("hp_bersih", F.when(valid, F.concat(F.lit("${o1.value==='+62'?'+62':o1.value==='62'?'62':'0'}"), nasional)))
+        .withColumn("hp_valid", valid))`;
+  else if(t==='nik')py+=`nik = F.regexp_replace(F.col("kolom"), r"[\\s.\\-]", "")
+valid = nik.rlike(r"${NIK_RE}")
+df = df.withColumn("nik_bersih", F.when(valid, nik)).withColumn("nik_valid", valid)
+# catatan: regex memeriksa kode provinsi, tanggal 01–31 (+40 untuk perempuan), dan bulan;
+# validasi tanggal kalender penuh (mis. 31 Februari) perlu UDF atau to_date.`;
+  else if(t==='email')py+=`e = ${o1.checked?'F.lower(F.trim(F.col("kolom")))':tr}
+valid = e.rlike(r"^[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}$")
+df = df.withColumn("email_bersih", F.when(valid, e)).withColumn("email_valid", valid)`;
+  else py+=`s = F.lower(F.regexp_replace(F.col("kolom"), r"(?i)rp\\.?|idr|\\s", ""))
+# format Indonesia: titik = pemisah ribuan, koma = desimal
+angka = F.regexp_replace(F.regexp_replace(s, r"\\.", ""), ",", ".")
+df = df.withColumn("nominal", angka.cast("decimal(18,2)"))
+# akhiran jt/rb/M dan format 1,250,000.75 perlu aturan tambahan (lihat tabel di atas)`;
+  $('#clCode').value=py;
+}
+$('#clType').onchange=clSetType;
+$('#clOpt').addEventListener('change',clRun);
+['clTrim','clNull'].forEach(id=>$('#'+id).onchange=clRun);$('#clIn').addEventListener('input',clRun);
+
+/* =====================================================
+   PII SCANNER
+   ===================================================== */
+function fnv(s){let h=0x811c9dc5;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')}
+function luhn(d){let s=0,alt=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(alt){n*=2;if(n>9)n-=9}s+=n;alt=!alt}return s%10===0}
+const digits=v=>String(v).replace(/[\s.\-()]/g,'');
+const SPES='Spesifik',UMUM='Umum';
+const PII=[
+ {k:'nik',l:'NIK / KTP',h:/(^|_)(nik|ktp|no_?ktp|nomor_?ktp|national_?id|id_?card)(_|$)/,vo:1,v:s=>!!nikCheck(s).ok,cat:UMUM,sub:'pengenal langsung',r:3,how:'Hash SHA-256 dengan salt rahasia untuk kunci join; simpan 6 digit awal (kode wilayah) bila perlu analisis per daerah.',m:v=>'hash:'+fnv(v),sp:c=>`F.sha2(F.concat(F.col("${c}"), F.lit(SALT)), 256)`,dd:'partial(6,"XXXXXXXXXX",0)'},
+ {k:'kartu',l:'Nomor kartu kredit/debit',h:/(card|kartu|cc_?num|pan)(_|$)/,vo:1,v:s=>{const d=digits(s);return /^[1-9]\d{12,18}$/.test(d)&&luhn(d)&&!nikCheck(s).ok},cat:SPES,sub:'keuangan pribadi',r:3,how:'Jangan simpan nomor utuh (PCI DSS). Tokenisasi, atau simpan 4 digit terakhir saja.',m:v=>'**** **** **** '+digits(v).slice(-4),sp:c=>`F.concat(F.lit("**** **** **** "), F.substring(F.regexp_replace(F.col("${c}"), r"\\D", ""), -4, 4))`,dd:'partial(0,"XXXX-XXXX-XXXX-",4)'},
+ {k:'email',l:'Email',h:/(^|_)(e_?mail|surel)(_|$)|mail/,vo:1,v:s=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s.trim()),cat:UMUM,sub:'dapat mengidentifikasi',r:2,how:'Samarkan bagian sebelum @ untuk tampilan; pakai hash bila perlu join antar tabel.',m:v=>v.trim().replace(/^(.)[^@]*(@.*)$/,'$1***$2'),sp:c=>`F.regexp_replace(F.col("${c}"), r"^(.)[^@]*(@.*)$", "$1***$2")`,dd:'email()'},
+ {k:'hp',l:'Nomor HP',h:/(^|_)(hp|no_?hp|nomor_?hp|phone|telp|telepon|tlp|mobile|handphone|wa|whatsapp|msisdn|kontak|contact)(_|$)/,vo:1,v:s=>/^(\+?62|0)8[1-9]\d{6,10}$/.test(digits(s)),cat:UMUM,sub:'dapat mengidentifikasi',r:2,how:'Tampilkan 4 digit awal dan 3 digit akhir saja.',m:v=>{const d=String(v).replace(/\D/g,'');return d.slice(0,4)+'****'+d.slice(-3)},sp:c=>`F.regexp_replace(F.regexp_replace(F.col("${c}"), r"\\D", ""), r"^(\\d{4})\\d+(\\d{3})$", "$1****$2")`,dd:'partial(4,"****",3)'},
+ {k:'npwp',l:'NPWP',h:/npwp|tax_?id/,vo:.9,v:s=>/^\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}$/.test(s.trim()),cat:UMUM,sub:'pengenal langsung',r:3,how:'Hash dengan salt; tampilkan 4 digit terakhir bila perlu verifikasi.',m:v=>'**.***.***.*-'+digits(v).slice(-6,-3)+'.***',sp:c=>`F.sha2(F.concat(F.col("${c}"), F.lit(SALT)), 256)`,dd:'partial(0,"XX.XXX.XXX.X-XXX.",3)'},
+ {k:'rek',l:'Nomor rekening',h:/(^|_)(rek|rekening|no_?rek|norek|account|acct|account_?(no|number)|iban|va|virtual_?account|bank_?account)(_|$)/,vo:.5,v:s=>{const d=digits(s);return /^\d{8,16}$/.test(d)&&!/^(0?8|62)/.test(d)&&d.length!==16},cat:SPES,sub:'keuangan pribadi',r:3,how:'Tampilkan 4 digit terakhir; batasi akses kolom asli ke peran keuangan.',m:v=>'******'+digits(v).slice(-4),sp:c=>`F.concat(F.lit("******"), F.substring(F.col("${c}"), -4, 4))`,dd:'partial(0,"******",4)'},
+ {k:'alamat',l:'Alamat',h:/(alamat|address|addr|street|jalan|domisili)/,vo:.9,v:s=>s.length>8&&/\b(jl|jln|jalan|gg|gang|komp|komplek|perum|perumahan|blok|rt|rw|kel|kec|kelurahan|kecamatan|desa|dusun|kav)\b\.?/i.test(s),cat:UMUM,sub:'dikombinasikan untuk identifikasi',r:2,how:'Generalisasi ke kota/kecamatan; hapus nama jalan dan nomor rumah dari tabel analitik.',m:()=>'[dihapus]',sp:c=>'drop',dd:'default()'},
+ {k:'nama',l:'Nama orang',h:/(^|_)(nama|name|full_?name|nama_?lengkap|first_?name|last_?name|customer_?name|nama_?pelanggan|nasabah|pemilik|owner|penerima|recipient)(_|$)/,vo:.6,v:s=>/^[A-Z][a-z'.\-]+( [A-Z][a-z'.\-]*){1,4}$/.test(s.trim()),cat:UMUM,sub:'nama lengkap',r:2,how:'Ganti dengan inisial atau pseudonim; pakai ID pelanggan sebagai kunci, bukan nama.',m:v=>v.trim().split(/\s+/).map(w=>w[0]+'.').join(' '),sp:c=>`F.expr("concat_ws(' ', transform(split(${c}, ' '), x -> concat(substr(x, 1, 1), '.')))")`,dd:'partial(1,"***",0)'},
+ {k:'dob',l:'Tanggal lahir',h:/(lahir|dob|birth|tgl_?lhr|ttl|ulang_?tahun)/,vo:0,v:s=>!!parseDateStr(s.trim(),'dmy'),cat:UMUM,sub:'dikombinasikan untuk identifikasi',r:2,how:'Simpan tahun lahir atau kelompok umur saja.',m:v=>{const r=parseDateStr(v.trim(),'dmy');return r?String(r.y):'****'},sp:c=>`F.year(F.col("${c}"))`,dd:'default()'},
+ {k:'jk',l:'Jenis kelamin',h:/(jenis_?kelamin|gender|(^|_)sex(_|$)|(^|_)jk(_|$)|kelamin)/,vo:.5,v:s=>/^(l|p|m|f|laki-laki|laki laki|perempuan|pria|wanita|male|female)$/i.test(s.trim()),cat:UMUM,sub:'jenis kelamin',r:1,how:'Boleh untuk analitik agregat; batasi akses ke baris individu.',m:v=>v,sp:c=>'keep',dd:'default()'},
+ {k:'agama',l:'Agama',h:/(agama|religion|kepercayaan)/,vo:.9,v:s=>/^(islam|kristen|katolik|katholik|protestan|hindu|buddha|budha|konghucu|khonghucu)$/i.test(s.trim()),cat:UMUM,sub:'agama',r:2,how:'Kumpulkan hanya bila ada dasar pemrosesan yang jelas; pakai untuk agregat saja.',m:()=>'***',sp:c=>'drop',dd:'default()'},
+ {k:'kawin',l:'Status perkawinan',h:/(kawin|marital|perkawinan|pernikahan)/,vo:.9,v:s=>/^(kawin|belum kawin|cerai hidup|cerai mati|menikah|belum menikah|lajang|single|married|divorced|widowed)$/i.test(s.trim()),cat:UMUM,sub:'status perkawinan',r:1,how:'Pakai untuk agregat; batasi akses baris individu.',m:()=>'***',sp:c=>'keep',dd:'default()'},
+ {k:'wn',l:'Kewarganegaraan',h:/(warga_?negara|kewarganegaraan|nationality|citizenship)/,vo:.5,v:s=>/^(wni|wna|indonesia|indonesian)$/i.test(s.trim()),cat:UMUM,sub:'kewarganegaraan',r:1,how:'Pakai untuk agregat; batasi akses baris individu.',m:v=>v,sp:c=>'keep',dd:'default()'},
+ {k:'sehat',l:'Data kesehatan',h:/(diagnos|penyakit|medical|medis|kesehatan|health|icd|obat|alergi|rekam_?medis|golongan_?darah|blood|bpjs_?kes)/,vo:0,v:s=>/^[A-TV-Z]\d{2}(\.\d{1,2})?$/.test(s.trim()),cat:SPES,sub:'kesehatan',r:3,how:'Pisahkan ke tabel ber-akses terbatas, enkripsi, dan buka hanya untuk peran berwenang.',m:()=>'[terbatas]',sp:c=>'drop',dd:'default()'},
+ {k:'bio',l:'Data biometrik',h:/(sidik|fingerprint|biometri|face_?(id|vector|embedding)|wajah|retina|iris|selfie|foto_?ktp|photo)/,vo:0,v:()=>false,cat:SPES,sub:'biometrik',r:3,how:'Simpan terpisah dan terenkripsi; jangan bawa ke lakehouse analitik.',m:()=>'[terbatas]',sp:c=>'drop',dd:'default()'},
+ {k:'uang',l:'Penghasilan / saldo',h:/(gaji|salary|income|penghasilan|pendapatan|upah|saldo|balance|limit_?kredit|credit_?limit|skor_?kredit|credit_?score|utang|hutang|pinjaman|loan)/,vo:0,v:s=>rpParse(s)!=null,cat:SPES,sub:'keuangan pribadi',r:3,how:'Kelompokkan ke rentang (mis. per Rp5 juta) untuk analitik; nilai asli hanya untuk peran keuangan.',m:v=>{const n=rpParse(v);if(n==null)return '***';const b=Math.floor(n/5e6)*5;return `${b}–${b+5} jt`},sp:c=>`F.concat((F.floor(F.col("${c}") / 5000000) * 5).cast("int").cast("string"), F.lit(" jt+"))`,dd:'default()'},
+ {k:'ip',l:'Alamat IP',h:/(^|_)(ip|ip_?addr(ess)?|client_?ip|ip_?terakhir|last_?ip)(_|$)/,vo:1,v:s=>/^(\d{1,3}\.){3}\d{1,3}$/.test(s.trim()),cat:UMUM,sub:'pengenal daring',r:1,how:'Potong oktet terakhir (mis. 103.47.12.0).',m:v=>v.trim().replace(/\.\d+$/,'.0'),sp:c=>`F.regexp_replace(F.col("${c}"), r"\\.\\d+$", ".0")`,dd:'default()'},
+ {k:'geo',l:'Koordinat lokasi',h:/(^|_)(lat|lng|lon|latitude|longitude|koordinat|geo|location)(_|$)/,vo:0,v:s=>/^-?\d{1,3}\.\d{3,}$/.test(s.trim()),cat:UMUM,sub:'dikombinasikan untuk identifikasi',r:2,how:'Bulatkan ke 2 desimal (sekitar 1 km).',m:v=>String(Math.round(+v*100)/100),sp:c=>`F.round(F.col("${c}"), 2)`,dd:'default()'},
+ {k:'plat',l:'Plat nomor kendaraan',h:/(plat|nopol|no_?polisi|license_?plate)/,vo:.8,v:s=>/^[A-Z]{1,2} ?\d{1,4} ?[A-Z]{0,3}$/.test(s.trim())&&/\d/.test(s)&&/[A-Z]$/.test(s.trim()),cat:UMUM,sub:'dikombinasikan untuk identifikasi',r:1,how:'Hash bila hanya perlu menghitung kendaraan unik.',m:v=>v.trim().slice(0,2)+' ****',sp:c=>`F.sha2(F.col("${c}"), 256)`,dd:'partial(2,"****",0)'}];
+let piiRes=[],piiRows=[],piiHead=[];
+function piiScan(){
+  const txt=$('#pIn').value;
+  if(!txt.trim()){stat($('#pSt'),false,'Belum ada data.');return}
+  const rows=parseCSV(txt,detectDelim(txt),5001);piiHead=rows[0]||[];piiRows=rows.slice(1,5001);
+  piiRes=piiHead.map((h,i)=>{
+    const nm=snake(h),vals=piiRows.map(r=>(r[i]??'').trim()).filter(v=>v&&!/^(null|na|n\/a|-)$/i.test(v)).slice(0,2000);
+    let best=null;
+    for(const d of PII){
+      const ratio=vals.length?vals.filter(v=>{try{return d.v(v)}catch(_){return false}}).length/vals.length:0;
+      const hdr=d.h.test(nm);
+      const sc=hdr?Math.min(1,Math.max(.7,ratio)+(ratio>.5?.25:0)):ratio*d.vo;
+      if(!best||sc>best.sc)best={d,sc,ratio,hdr};
+    }
+    const hit=best&&best.sc>=.5?best:null;
+    const sample=vals[0]||'';
+    return {h,nm,i,hit,sample,n:vals.length};
+  });
+  const found=piiRes.filter(r=>r.hit);
+  $('#pSt').textContent='';$('#pSt').className='st';
+  $('#pK').innerHTML=`<div><span>Kolom dipindai</span><b>${piiRes.length}</b></div><div><span>Berisi data pribadi</span><b>${found.length}</b></div><div><span>Kategori spesifik</span><b>${found.filter(r=>r.hit.d.cat===SPES).length}</b></div><div><span>Baris sampel</span><b>${piiRows.length.toLocaleString('id-ID')}</b></div>`;
+  const conf=s=>s>=.85?'tinggi':s>=.65?'sedang':'<span class="note">rendah</span>';
+  const risk=r=>['','<span class="tag">rendah</span>','<span class="tag md">sedang</span>','<span class="tag hi">tinggi</span>'][r];
+  $('#pTab').innerHTML='<thead><tr><th>Kolom</th><th>Terdeteksi</th><th>Keyakinan</th><th>Kategori UU PDP</th><th>Risiko</th><th>Contoh disamarkan</th><th>Saran masking</th></tr></thead><tbody>'+
+    piiRes.map(r=>r.hit?`<tr><td class="mono">${esc(r.h)}</td><td>${esc(r.hit.d.l)}<br><span class="note">${r.hit.hdr?'nama kolom':''}${r.hit.hdr&&r.hit.ratio>0?' + ':''}${r.hit.ratio>0?Math.round(r.hit.ratio*100)+'% nilai cocok':''}</span></td><td>${conf(r.hit.sc)}</td><td>${r.hit.d.cat==='Spesifik'?'<b>Spesifik</b>':'Umum'}<br><span class="note">${esc(r.hit.d.sub)}</span></td><td>${risk(r.hit.d.r)}</td><td class="mono">${esc(r.sample?r.hit.d.m(r.sample):'')}</td><td class="wrap">${esc(r.hit.d.how)}</td></tr>`
+      :`<tr><td class="mono">${esc(r.h)}</td><td><span class="note">tidak terdeteksi</span></td><td></td><td></td><td><span class="tag ok">aman</span></td><td class="mono">${esc(trunc(r.sample,24))}</td><td></td></tr>`).join('')+'</tbody>';
+  $('#pPrev').innerHTML='<thead><tr>'+piiHead.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+piiRows.slice(0,5).map(row=>'<tr>'+piiRes.map(r=>{const v=row[r.i]??'';const out=r.hit&&v.trim()?r.hit.d.m(v):v;return `<td class="mono">${esc(trunc(out,30))}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  piiCode();
+}
+function piiCode(){
+  const mode=segVal($('#pOut'),'o'),found=piiRes.filter(r=>r.hit),tbl=$('#pT').value.trim()||'dbo.pelanggan';
+  if(!found.length){$('#pCode').value='-- Tidak ada kolom data pribadi yang terdeteksi.';return}
+  if(mode==='spark'){
+    const drops=found.filter(r=>r.hit.d.sp(r.nm)==='drop'),keeps=found.filter(r=>r.hit.d.sp(r.nm)==='keep'),mods=found.filter(r=>!['drop','keep'].includes(r.hit.d.sp(r.h)));
+    const needSalt=mods.some(r=>/SALT/.test(r.hit.d.sp(r.h)));
+    let s='from pyspark.sql import functions as F\n\n';
+    if(needSalt)s+='# simpan salt di Azure Key Vault, jangan di notebook\nSALT = notebookutils.credentials.getSecret("https://<nama-vault>.vault.azure.net/", "pii-salt")\n\n';
+    s+=`df = spark.read.table("${tbl.split('.').pop()}")\n\ndf_aman = (df\n`+mods.map(r=>`    .withColumn("${r.h}", ${r.hit.d.sp(r.h)})   # ${r.hit.d.l}`).join('\n')+(drops.length?`\n    .drop(${drops.map(r=>`"${r.h}"`).join(', ')})   # ${drops.map(r=>r.hit.d.l).join(', ')}`:'')+`\n)\n\ndf_aman.write.mode("overwrite").saveAsTable("${tbl.split('.').pop()}_masked")`;
+    if(keeps.length)s+=`\n\n# Dibiarkan untuk analitik agregat, batasi akses barisnya: ${keeps.map(r=>r.h).join(', ')}`;
+    $('#pCode').value=s;
+  }else{
+    const t=tbl.includes('.')?tbl:'dbo.'+tbl;
+    $('#pCode').value=`-- Dynamic Data Masking di Fabric Warehouse / SQL Server.
+-- DDM hanya menyamarkan tampilan, bukan enkripsi: pengguna dengan izin UNMASK
+-- atau akses admin tetap melihat nilai asli. Kombinasikan dengan column-level security.
+`+found.map(r=>`ALTER TABLE ${t} ALTER COLUMN [${r.h}] ADD MASKED WITH (FUNCTION = '${r.hit.d.dd}');   -- ${r.hit.d.l}`).join('\n')+`
+
+-- Beri akses nilai asli hanya ke peran tertentu:
+-- GRANT UNMASK ON ${t}([${found[0].h}]) TO [peran_keuangan];`;
+  }
+}
+seg($('#pOut'),piiCode);$('#pT').oninput=piiCode;$('#pGo').onclick=piiScan;
+$('#pIn').value=`id_pelanggan,nama_lengkap,nik,email,no_hp,alamat,tgl_lahir,jenis_kelamin,no_rekening,kota,gaji_bulanan,ip_terakhir,jumlah_transaksi
+1001,Budi Santoso,3273011205900002,budi.santoso@gmail.com,081234567890,"Jl. Merdeka No. 12, RT 03/RW 05, Kel. Citarum",1990-05-12,L,1234567890,Bandung,12500000,103.47.12.8,14
+1002,Siti Rahmawati,3578015708920004,siti.r@yahoo.co.id,+62 813-9876-5432,Perum Griya Asri Blok C2 No. 7,1992-08-17,P,0987654321,Surabaya,9800000,36.85.110.21,6
+1003,Andi Pratama,3171062301880001,andi.pratama@outlook.com,0857-1122-3344,Jl. Sudirman Kav. 21,1988-01-23,L,5550001112,Jakarta,21000000,182.253.4.90,31
+1004,Dewi Lestari,5171044403950003,dewi.l@mail.com,628112223334,"Gg. Mawar No. 3, Kec. Denpasar Barat",1995-03-04,P,7778889990,Denpasar,7600000,114.4.79.200,2
+1005,Rizky Hidayat,1271031109870005,rizky.h@gmail.com,081398765432,Komp. Tasbih Blok B No. 15,1987-09-11,L,2223334445,Medan,15300000,125.160.17.3,9`;
+function pLoad(f){if(!f)return;stat($('#pSt'),true,'Membaca '+f.name+' ...');const r=new FileReader();r.onerror=()=>stat($('#pSt'),false,'File tidak bisa dibaca. Pastikan formatnya CSV/teks, lalu coba lagi.');r.onload=()=>{$('#pIn').value=String(r.result).split('\n').slice(0,5001).join('\n');$('#pT').value='dbo.'+snake(f.name.replace(/\.[^.]+$/,''));piiScan()};r.readAsText(f.slice(0,20e6))}
+{const dz=$('#pDrop');dz.onclick=e=>{if(e.target.id!=='pFile')$('#pFile').click()};dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#pFile').click()}};
+$('#pFile').onchange=e=>pLoad(e.target.files[0]);dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');pLoad(e.dataTransfer.files[0])};}
+
+/* ---------- init ---------- */
+fOptions();fIn.value=SAMPLES.sql;
+route();
+try{fRun('fmt')}catch(e){}
+cronUpdate();hRun();ddlAnalyze();xRun();qRun();rxRun();clSetType();piiScan();ddRun();yRender();yRun();kCalc();jRender();
+}
+</script>
+</body>
+</html>
